@@ -269,8 +269,27 @@ export default {
         },
       ],
       mgmtNav: [
-        { label: "Orders", icon: "bi bi-bag-fill" },
+        {
+          to: "/payment-verification",
+          label: "Orders",
+          icon: "bi bi-bag-fill",
+        },
         { to: "/inventory", label: "Inventory", icon: "bi bi-box-seam-fill" },
+        {
+          to: "/dish-availability",
+          label: "Dish Availability",
+          icon: "bi bi-basket-fill",
+        },
+        {
+          to: "/earnings-settlement",
+          label: "Earnings",
+          icon: "bi bi-cash-stack",
+        },
+        {
+          to: "/payment-provider",
+          label: "Payment Provider",
+          icon: "bi bi-credit-card-2-front-fill",
+        },
         { label: "Delivery", icon: "bi bi-truck" },
       ],
     };

@@ -474,8 +474,20 @@
                     <div class="empty-state-icon">
                       <i class="bi bi-egg-fried"></i>
                     </div>
-                    <h6>No dishes submitted</h6>
-                    <p>The chef has not submitted any dishes yet.</p>
+                    <h6>Items Can Make</h6>
+                    <p v-if="selectedUser.preferredDishes?.length > 0">
+                      {{ selectedUser.preferredDishes.length }} dish{{
+                        selectedUser.preferredDishes.length > 1 ? "es" : ""
+                      }}
+                      selected
+                    </p>
+                    <p v-else>
+                      Status:
+                      {{
+                        selectedUser._profile?.Items_Can_Make_Status ||
+                        "pending"
+                      }}
+                    </p>
                   </div>
                   <div v-else class="dishes-grid">
                     <div
@@ -525,6 +537,87 @@
                           </div>
                         </div>
                       </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Health Certificate -->
+                <div class="details-section">
+                  <div class="section-title-row">
+                    <i class="bi bi-file-earmark-medical-fill section-icon"></i>
+                    <h6 class="section-heading">Health Certificate</h6>
+                  </div>
+                  <div class="docs-grid">
+                    <div class="doc-card">
+                      <div
+                        class="doc-preview"
+                        @click="
+                          openImagePreview(selectedUser.healthCertificate)
+                        "
+                      >
+                        <img
+                          v-if="selectedUser.healthCertificate"
+                          :src="selectedUser.healthCertificate"
+                          alt="Health Certificate"
+                        />
+                        <div v-else class="doc-placeholder">
+                          <i class="bi bi-image"></i>
+                        </div>
+                        <div class="doc-overlay">
+                          <i class="bi bi-zoom-in"></i>
+                        </div>
+                      </div>
+                      <span class="doc-label">Health Certificate</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Address Information -->
+                <div class="details-section">
+                  <div class="section-title-row">
+                    <i class="bi bi-geo-alt-fill section-icon"></i>
+                    <h6 class="section-heading">Address Information</h6>
+                  </div>
+                  <div class="info-grid">
+                    <div class="info-item">
+                      <span class="info-label">Street</span>
+                      <span class="info-value">{{
+                        selectedUser.address?.street || "—"
+                      }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="info-label">City</span>
+                      <span class="info-value">{{
+                        selectedUser.address?.city || "—"
+                      }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="info-label">Country</span>
+                      <span class="info-value">{{
+                        selectedUser.address?.country || "—"
+                      }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="details-section">
+                  <div class="section-title-row">
+                    <i class="bi bi-credit-card-2-front-fill section-icon"></i>
+                    <h6 class="section-heading">Payment Method</h6>
+                  </div>
+                  <div class="info-grid">
+                    <div class="info-item">
+                      <span class="info-label">Provider</span>
+                      <span class="info-value">{{
+                        selectedUser.paymentMethod?.provider || "—"
+                      }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="info-label">Details</span>
+                      <span class="info-value">{{
+                        selectedUser.paymentMethod?.details || "—"
+                      }}</span>
                     </div>
                   </div>
                 </div>
@@ -820,11 +913,6 @@ import ConfirmDialog from "@/components/ConfirmDialog.vue";
 
 /* ── Placeholder images for mock data ── */
 const DOC_IMG = "https://placehold.co/400x260/eae6df/a39d97?text=Document";
-const DISH_IMG = [
-  "https://placehold.co/320x200/fdf3e7/c8782a?text=Dish+Photo",
-  "https://placehold.co/320x200/fef3c7/d97706?text=Dish+Photo",
-  "https://placehold.co/320x200/dcfce7/16a34a?text=Dish+Photo",
-];
 
 export default {
   name: "ActivateChiefs",
@@ -867,8 +955,9 @@ export default {
         { key: "vehiclePhoto", label: "Vehicle Photo" },
       ],
 
-      /* ── API endpoint (real) ── */
-      apiEndpoint: "/api/v1/users/",
+      /* ── API endpoint for chef verification ── */
+      chefApi: "/api/v2/chief-profile/",
+      driverApi: "/api/v2/driver-profile/",
 
       /* ── Mock dataset ── */
       users: [],
@@ -958,249 +1047,101 @@ export default {
       this.activeMenu = null;
     },
 
+    /* ══════ HELPERS ══════ */
+    _statusMap(status) {
+      const map = {
+        pending_review: "pending",
+        approved: "active",
+        rejected: "rejected",
+        not_submitted: "pending",
+      };
+      return map[status] || "pending";
+    },
+
+    _mapChefProfile(p) {
+      const dishItems = (p.preferredDishes || []).map((pref) => ({
+        id: pref.dish_id || pref._id,
+        name: pref.dish_name || "Dish",
+        description: "",
+        price: 0,
+        status: "approved",
+        image: null,
+        _dishId: pref.dish_id,
+      }));
+      return {
+        id: p._id || p.id,
+        name: p.name || "Unknown",
+        email: p.email || "",
+        phone: p.phone || "",
+        accountType: "chef",
+        status: this._statusMap(p.Verification_Status),
+        region: "",
+        submittedAt: p.createdAt ? p.createdAt.split("T")[0] : "",
+        kitchen: { name: p.name || "", cuisineType: "", description: "" },
+        documents: {
+          nationalIdFront: p.National_ID_Front || DOC_IMG,
+          nationalIdBack: p.National_ID_Back || DOC_IMG,
+        },
+        healthCertificate: p.Health_Certificate || null,
+        paymentMethod: p.Payment_Method || null,
+        address: p.address
+          ? {
+              street: p.address.street || "",
+              governorate: p.address.governorate || "",
+              city: p.address.city || "",
+              country: p.address.country || "",
+              label: p.address.label || "",
+            }
+          : null,
+        dishes: dishItems,
+        preferredDishes: p.preferredDishes || [],
+        _profile: p,
+      };
+    },
+
+    _mapDriverProfile(p) {
+      return {
+        id: p._id || p.id,
+        name: p.name || "Unknown",
+        email: p.email || "",
+        phone: p.phone || "",
+        accountType: "driver",
+        status: this._statusMap(p.Verification_Status),
+        region: "Local",
+        submittedAt: p.createdAt ? p.createdAt.split("T")[0] : "",
+        vehicle: {
+          type: p.vehicle?.type || "",
+          model: p.vehicle?.model || "",
+          licenseNumber: p.vehicle?.plate || "",
+        },
+        documents: {
+          nationalIdFront: p.documents?.id_front || DOC_IMG,
+          nationalIdBack: p.documents?.id_back || DOC_IMG,
+          driverLicense: p.license?.front_image || DOC_IMG,
+          vehicleRegistration: p.license?.vehicle_license_image || DOC_IMG,
+          vehiclePhoto: p.vehicle?.image || DOC_IMG,
+        },
+        _profile: p,
+      };
+    },
+
     /* ══════ DATA ══════ */
     async fetchUsers() {
       this.loading = true;
-      await new Promise((r) => setTimeout(r, 650));
 
-      this.users = [
-        /* ── Chefs ── */
-        {
-          id: 1,
-          name: "Gordon Ramsay",
-          email: "gordon@kitchen.com",
-          phone: "+20 100 111 2233",
-          accountType: "chef",
-          status: "active",
-          region: "Cairo",
-          submittedAt: "2024-11-10",
-          kitchen: {
-            name: "Hell's Kitchen Cairo",
-            cuisineType: "European / Fusion",
-            description:
-              "Award-winning multi-course dining experience focusing on fresh local ingredients and classical French techniques.",
-          },
-          documents: {
-            nationalIdFront: DOC_IMG,
-            nationalIdBack: DOC_IMG,
-          },
-          dishes: [
-            {
-              id: 11,
-              name: "Beef Wellington",
-              description:
-                "Classic tenderloin wrapped in mushroom duxelles and golden pastry.",
-              price: 34.99,
-              status: "approved",
-              image: DISH_IMG[0],
-            },
-            {
-              id: 12,
-              name: "Lobster Bisque",
-              description:
-                "Creamy, rich bisque with fresh lobster chunks and brandy cream.",
-              price: 18.5,
-              status: "pending",
-              image: DISH_IMG[1],
-            },
-          ],
-        },
-        {
-          id: 2,
-          name: "burak özdemir",
-          email: "burak@frenchcooking.com",
-          phone: "+20 101 222 3344",
-          accountType: "chef",
-          status: "pending",
-          region: "Alexandria",
-          submittedAt: "2024-12-09",
-          kitchen: {
-            name: "La Maison Julia",
-            cuisineType: "French",
-            description:
-              "Authentic French countryside cooking with handmade pastries and seasonal menus.",
-          },
-          documents: {
-            nationalIdFront: DOC_IMG,
-            nationalIdBack: DOC_IMG,
-            personalPhoto: null,
-          },
-          dishes: [
-            {
-              id: 21,
-              name: "Coq au Vin",
-              description:
-                "Braised chicken with mushrooms, onions, and red wine.",
-              price: 22.0,
-              status: "pending",
-              image: DISH_IMG[2],
-            },
-            {
-              id: 22,
-              name: "Crème Brûlée",
-              description:
-                "Classic vanilla custard with a caramelised sugar crust.",
-              price: 9.5,
-              status: "pending",
-              image: DISH_IMG[0],
-            },
-            {
-              id: 23,
-              name: "Beef Bourguignon",
-              description: "Slow-cooked beef in burgundy with root vegetables.",
-              price: 26.0,
-              status: "rejected",
-              image: DISH_IMG[1],
-            },
-          ],
-        },
-        {
-          id: 3,
-          name: "khaled flaflaw",
-          email: "khaled@gmail.com",
-          phone: "+20 102 333 4455",
-          accountType: "chef",
-          status: "suspended",
-          region: "Giza",
-          submittedAt: "2024-08-15",
-          kitchen: {
-            name: "Flavour Town Grill",
-            cuisineType: "American BBQ",
-            description:
-              "Bold, saucy American comfort food with triple-threat toppings and crowd-pleasing portions.",
-          },
-          documents: {
-            nationalIdFront: DOC_IMG,
-            nationalIdBack: DOC_IMG,
-            personalPhoto: DOC_IMG,
-          },
-          dishes: [
-            {
-              id: 31,
-              name: "Triple D Burger",
-              description:
-                "Triple patty smash burger with secret sauce and jalapeños.",
-              price: 15.99,
-              status: "approved",
-              image: DISH_IMG[2],
-            },
-          ],
-        },
-        {
-          id: 4,
-          name: "Abu Hamada ",
-          email: "Hamada@gmail.com",
-          phone: "+20 103 444 5566",
-          accountType: "chef",
-          status: "rejected",
-          region: "Hurghada",
-          submittedAt: "2024-10-01",
-          kitchen: {
-            name: "Nobu by the Sea",
-            cuisineType: "Japanese / Peruvian Fusion",
-            description:
-              "Innovative Nikkei cuisine featuring fresh fish and hand-rolled sushi with South American flair.",
-          },
-          documents: {
-            nationalIdFront: null,
-            nationalIdBack: null,
-            personalPhoto: null,
-          },
-          dishes: [],
-        },
-        /* ── Drivers ── */
-        {
-          id: 5,
-          name: "Ahmed Hassan",
-          email: "ahmed.hassan@mail.com",
-          phone: "+20 100 555 6677",
-          accountType: "driver",
-          status: "pending",
-          region: "Cairo – Nasr City",
-          submittedAt: "2024-12-20",
-          vehicle: {
-            type: "Motorcycle",
-            model: "Yamaha NMAX 155",
-            licenseNumber: "أ ب ج 1234",
-          },
-          documents: {
-            nationalIdFront: DOC_IMG,
-            nationalIdBack: DOC_IMG,
-            driverLicense: DOC_IMG,
-            vehicleRegistration: DOC_IMG,
-            vehiclePhoto:
-              "https://placehold.co/400x260/dbeafe/2563eb?text=Vehicle+Photo",
-          },
-        },
-        {
-          id: 6,
-          name: "Sara Youssef",
-          email: "sara.y@mail.com",
-          phone: "+20 101 666 7788",
-          accountType: "driver",
-          status: "active",
-          region: "Giza – 6th October",
-          submittedAt: "2024-11-05",
-          vehicle: {
-            type: "Car",
-            model: "Toyota Corolla 2022",
-            licenseNumber: "ص ق ر 5678",
-          },
-          documents: {
-            nationalIdFront: DOC_IMG,
-            nationalIdBack: DOC_IMG,
-            driverLicense: DOC_IMG,
-            vehicleRegistration: DOC_IMG,
-            vehiclePhoto:
-              "https://placehold.co/400x260/dcfce7/16a34a?text=Vehicle+Photo",
-          },
-        },
-        {
-          id: 7,
-          name: "Omar Khalid",
-          email: "omar.k@mail.com",
-          phone: "+20 102 777 8899",
-          accountType: "driver",
-          status: "pending",
-          region: "Alexandria – Smouha",
-          submittedAt: "2024-12-28",
-          vehicle: {
-            type: "Bicycle",
-            model: "Trek FX3",
-            licenseNumber: "N/A",
-          },
-          documents: {
-            nationalIdFront: DOC_IMG,
-            nationalIdBack: null,
-            driverLicense: null,
-            vehicleRegistration: null,
-            vehiclePhoto: null,
-          },
-        },
-        {
-          id: 8,
-          name: "Rania Adel",
-          email: "rania.adel@mail.com",
-          phone: "+20 103 888 9900",
-          accountType: "driver",
-          status: "suspended",
-          region: "Cairo – Maadi",
-          submittedAt: "2024-09-12",
-          vehicle: {
-            type: "Motorcycle",
-            model: "Honda CB150R",
-            licenseNumber: "ف ر س 9012",
-          },
-          documents: {
-            nationalIdFront: DOC_IMG,
-            nationalIdBack: DOC_IMG,
-            driverLicense: DOC_IMG,
-            vehicleRegistration: DOC_IMG,
-            vehiclePhoto:
-              "https://placehold.co/400x260/fef3c7/d97706?text=Vehicle+Photo",
-          },
-        },
-      ];
+      try {
+        const [chefRes, driverRes] = await Promise.all([
+          axios.get(this.chefApi).catch(() => ({ data: { profiles: [] } })),
+          axios.get(this.driverApi).catch(() => ({ data: { profiles: [] } })),
+        ]);
+        const chefs = (chefRes.data?.profiles || []).map(this._mapChefProfile);
+        const drivers = (driverRes.data?.profiles || []).map(
+          this._mapDriverProfile
+        );
+        this.users = [...chefs, ...drivers];
+      } catch {
+        this.users = [];
+      }
 
       this.loading = false;
     },
@@ -1230,9 +1171,37 @@ export default {
       });
 
       try {
-        await axios.patch(`${this.apiEndpoint}${id}/status`, {
-          status: newStatus,
-        });
+        if (user.accountType === "chef") {
+          if (newStatus === "active") {
+            await axios.patch(`${this.chefApi}${id}/approve-verification`);
+          } else if (newStatus === "rejected") {
+            const reason = user._rejectionReason || "";
+            await axios.patch(`${this.chefApi}${id}/reject-verification`, {
+              reason,
+            });
+          } else {
+            await axios.patch(`/api/v1/users/${id}/status`, {
+              status: newStatus,
+            });
+          }
+        } else {
+          // driver
+          if (newStatus === "active") {
+            await axios.patch(`${this.driverApi}${id}/verify`, {
+              status: "approved",
+            });
+          } else if (newStatus === "rejected") {
+            const reason = user._rejectionReason || "";
+            await axios.patch(`${this.driverApi}${id}/verify`, {
+              status: "rejected",
+              rejectionReason: reason,
+            });
+          } else {
+            await axios.patch(`${this.driverApi}${id}/verify`, {
+              status: newStatus,
+            });
+          }
+        }
       } catch {
         /* optimistic */
       }
@@ -1266,16 +1235,9 @@ export default {
       const user = this.userToReject;
       this.showRejectModal = false;
 
+      // store reason so updateStatus passes it to the API
+      user._rejectionReason = this.rejectionReason.trim();
       await this.updateStatus(user.id, "rejected");
-      // Store reason in request data (real API call would include it)
-      try {
-        await axios.patch(`${this.apiEndpoint}${user.id}/status`, {
-          status: "rejected",
-          rejectionReason: this.rejectionReason.trim(),
-        });
-      } catch {
-        /* optimistic already done */
-      }
     },
 
     /* ══════ DELETE ══════ */
@@ -1286,10 +1248,14 @@ export default {
     async executeDeleteUser() {
       this.showDeleteConfirm = false;
       if (!this.userToDelete) return;
-      const { name, id } = this.userToDelete;
+      const { name, id, accountType } = this.userToDelete;
       this.userToDelete = null;
       try {
-        await axios.delete(`${this.apiEndpoint}${id}`);
+        const endpoint =
+          accountType === "chef"
+            ? `${this.chefApi}${id}`
+            : `/api/v1/users/${id}`;
+        await axios.delete(endpoint);
         this.users = this.users.filter((u) => u.id !== id);
         if (this.selectedUser?.id === id) this.showDetailsModal = false;
         store.showToast({
@@ -1310,6 +1276,44 @@ export default {
     openDetails(user) {
       this.selectedUser = user;
       this.showDetailsModal = true;
+      // resolve dish names if we have dish IDs from enriched profile
+      if (user.accountType === "chef" && user.preferredDishes?.length > 0) {
+        this._resolveDishNames(user);
+      }
+    },
+
+    async _resolveDishNames(user) {
+      const dishIds = (user.preferredDishes || [])
+        .map((p) => p.dish_id)
+        .filter(Boolean);
+      const dishes = await Promise.all(
+        dishIds.map(async (dishId) => {
+          try {
+            const dRes = await axios.get(`/api/v1/dishes/${dishId}`);
+            const d = dRes.data?.dish ?? dRes.data;
+            return {
+              id: dishId,
+              name: d?.english_name || d?.name || "Dish",
+              description: d?.english_description || d?.description || "",
+              price: d?.price || 0,
+              status: "approved",
+              image: d?.image || null,
+            };
+          } catch {
+            return {
+              id: dishId,
+              name: "Dish",
+              description: "",
+              price: 0,
+              status: "approved",
+              image: null,
+            };
+          }
+        })
+      );
+      if (this.selectedUser?.id === user.id) {
+        this.selectedUser.dishes = dishes;
+      }
     },
 
     /* ══════ DISHES ══════ */

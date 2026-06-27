@@ -70,12 +70,16 @@
             <div class="perf-bar-wrap">
               <div
                 class="perf-bar"
-                :style="{ width: m.value + '%', background: m.color }"
+                :style="{
+                  width:
+                    Math.min((m.value / statsDenominator) * 100, 100) + '%',
+                  background: m.color,
+                }"
               ></div>
             </div>
             <div class="perf-info">
               <span class="perf-label">{{ m.label }}</span
-              ><span class="perf-val">{{ m.value }}%</span>
+              ><span class="perf-val">{{ m.value }}</span>
             </div>
           </div>
         </div>
@@ -85,6 +89,7 @@
 </template>
 
 <script>
+import axios from "axios";
 import store from "@/store";
 import { Chart, registerables } from "chart.js";
 Chart.register(...registerables);
@@ -96,67 +101,133 @@ export default {
       store,
       period: "30d",
       charts: [],
+      loading: true,
+      orders: [],
+      users: [],
+      chiefs: [],
       kpis: [
         {
           label: "Total Revenue",
-          value: "EGP 48,250",
+          value: "—",
           icon: "bi bi-currency-dollar",
           bg: "rgba(200,120,42,0.12)",
           color: "var(--brand)",
-          change: "+12.5%",
+          change: "",
           changeBg: "var(--success-bg)",
           changeColor: "var(--success)",
           changeIcon: "bi bi-arrow-up-short",
         },
         {
           label: "Active Users",
-          value: "1,284",
+          value: "—",
           icon: "bi bi-people-fill",
           bg: "rgba(37,99,235,0.10)",
           color: "var(--info)",
-          change: "+8.2%",
+          change: "",
           changeBg: "var(--success-bg)",
           changeColor: "var(--success)",
           changeIcon: "bi bi-arrow-up-short",
         },
         {
           label: "Orders",
-          value: "3,847",
+          value: "—",
           icon: "bi bi-bag-fill",
           bg: "rgba(22,163,74,0.10)",
           color: "var(--success)",
-          change: "+15.7%",
+          change: "",
           changeBg: "var(--success-bg)",
           changeColor: "var(--success)",
           changeIcon: "bi bi-arrow-up-short",
         },
         {
           label: "Avg Rating",
-          value: "4.8",
+          value: "—",
           icon: "bi bi-star-fill",
           bg: "rgba(217,119,6,0.10)",
           color: "var(--warning)",
-          change: "+0.2",
+          change: "",
           changeBg: "var(--success-bg)",
           changeColor: "var(--success)",
           changeIcon: "bi bi-arrow-up-short",
         },
       ],
       metrics: [
-        { label: "Server Uptime", value: 99.8, color: "var(--success)" },
-        { label: "API Response Time", value: 85, color: "var(--info)" },
-        { label: "Customer Satisfaction", value: 92, color: "var(--brand)" },
-        { label: "Order Fulfillment", value: 88, color: "var(--warning)" },
+        { label: "Total Chiefs", value: 0, color: "var(--brand)" },
+        { label: "Orders Completed", value: 0, color: "var(--success)" },
+        { label: "Orders Pending", value: 0, color: "var(--warning)" },
+        { label: "Orders Cancelled", value: 0, color: "var(--danger)" },
       ],
     };
   },
-  mounted() {
+  computed: {
+    statsDenominator() {
+      const vals = this.metrics.map((m) => m.value);
+      return Math.max(...vals, 1);
+    },
+  },
+  async mounted() {
+    await this.fetchData();
     this.$nextTick(() => this.renderCharts());
   },
   beforeUnmount() {
     this.charts.forEach((c) => c.destroy());
   },
   methods: {
+    async fetchData() {
+      try {
+        const [orderRes, chiefRes, userRes] = await Promise.all([
+          axios.get("/api/v2/chief-profile/order/admin/all"),
+          axios.get("/api/v2/chief-profile/"),
+          axios.get("/api/v1/users/"),
+        ]);
+        const orderData = orderRes.data;
+        this.orders = orderData.orders || [];
+        const chiefsRaw = Array.isArray(chiefRes.data)
+          ? chiefRes.data
+          : chiefRes.data.profiles
+          ? chiefRes.data.profiles
+          : chiefRes.data.chiefs
+          ? chiefRes.data.chiefs
+          : [];
+        this.chiefs = chiefsRaw;
+        this.users = Array.isArray(userRes.data) ? userRes.data : [];
+
+        // Update KPIs
+        const completed = this.orders.filter(
+          (o) => o.order_status === "completed"
+        );
+        const totalRevenue = completed.reduce((s, o) => s + (o.total || 0), 0);
+        const avgRating = completed
+          .filter((o) => o.rating)
+          .reduce((s, o) => s + (o.rating || 0), 0);
+        const avgRatingVal = completed.filter((o) => o.rating).length
+          ? (avgRating / completed.filter((o) => o.rating).length).toFixed(1)
+          : "—";
+
+        this.kpis[0].value = `EGP ${totalRevenue.toLocaleString()}`;
+        this.kpis[1].value = String(this.users.length);
+        this.kpis[2].value = String(this.orders.length);
+        this.kpis[3].value = avgRatingVal;
+
+        // Update metrics
+        this.metrics[0].value = chiefsRaw.length;
+        this.metrics[1].value = completed.length;
+        this.metrics[2].value = this.orders.filter(
+          (o) => o.order_status === "pending" || o.order_status === "accepted"
+        ).length;
+        this.metrics[3].value = this.orders.filter(
+          (o) => o.order_status === "cancelled"
+        ).length;
+      } catch {
+        store.showToast({
+          type: "error",
+          title: "Error",
+          message: "Failed to load analytics data",
+        });
+      } finally {
+        this.loading = false;
+      }
+    },
     exportAnalytics() {
       store.showToast({
         type: "info",
@@ -200,18 +271,81 @@ export default {
           },
         },
       };
-      const labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"];
 
-      // Line
+      // Aggregate orders by month from createdAt
+      const months = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
+      const monthlyOrders = new Array(12).fill(0);
+      const monthlyRevenue = new Array(12).fill(0);
+      this.orders.forEach((o) => {
+        if (o.createdAt) {
+          const d = new Date(o.createdAt);
+          const m = d.getMonth();
+          monthlyOrders[m]++;
+          if (o.order_status === "completed") monthlyRevenue[m] += o.total || 0;
+        }
+      });
+      const currentMonth = new Date().getMonth();
+      const recentMonths = [];
+      const recentOrders = [];
+      const recentRevenue = [];
+      for (let i = 5; i >= 0; i--) {
+        const idx = (currentMonth - i + 12) % 12;
+        recentMonths.push(months[idx]);
+        recentOrders.push(monthlyOrders[idx]);
+        recentRevenue.push(Math.round(monthlyRevenue[idx] / 1000));
+      }
+
+      // Aggregate by order status for pie
+      const statusLabels = [];
+      const statusData = [];
+      const statusColors = [];
+      const colorMap = {
+        pending: "#d97706",
+        accepted: "#2563eb",
+        preparing: "#7c3aed",
+        ready: "#16a34a",
+        out_for_delivery: brand,
+        completed: brandLight,
+        cancelled: "#ef4444",
+      };
+      const statusCounts = {};
+      this.orders.forEach((o) => {
+        const s = o.order_status || "unknown";
+        statusCounts[s] = (statusCounts[s] || 0) + 1;
+      });
+      Object.entries(statusCounts).forEach(([k, v]) => {
+        statusLabels.push(k.replace(/_/g, " "));
+        statusData.push(v);
+        statusColors.push(colorMap[k] || "#a39d97");
+      });
+
+      // Destroy existing charts
+      this.charts.forEach((c) => c.destroy());
+      this.charts = [];
+
+      // Line Chart (User Growth → Orders over time)
       this.charts.push(
         new Chart(this.$refs.lineChart, {
           type: "line",
           data: {
-            labels,
+            labels: recentMonths,
             datasets: [
               {
-                label: "Users",
-                data: [320, 410, 500, 580, 720, 890, 1284],
+                label: "Orders",
+                data: recentOrders,
                 borderColor: brand,
                 backgroundColor: brand + "18",
                 fill: true,
@@ -228,31 +362,17 @@ export default {
         })
       );
 
-      // Bar
+      // Bar Chart (Orders by Status)
       this.charts.push(
         new Chart(this.$refs.barChart, {
           type: "bar",
           data: {
-            labels: [
-              "Appetizers",
-              "Main Course",
-              "Desserts",
-              "Beverages",
-              "Salads",
-              "Soups",
-            ],
+            labels: statusLabels,
             datasets: [
               {
                 label: "Orders",
-                data: [580, 920, 740, 430, 310, 280],
-                backgroundColor: [
-                  brand + "cc",
-                  brandLight + "cc",
-                  "#2563eb99",
-                  "#16a34a99",
-                  "#d9770699",
-                  "#7c3aed99",
-                ],
+                data: statusData,
+                backgroundColor: statusColors.map((c) => c + "cc"),
                 borderRadius: 8,
                 maxBarThickness: 40,
               },
@@ -265,16 +385,16 @@ export default {
         })
       );
 
-      // Pie
+      // Pie Chart (Order Status Distribution)
       this.charts.push(
         new Chart(this.$refs.pieChart, {
           type: "doughnut",
           data: {
-            labels: ["Delivery", "Pickup", "Dine-in", "Catering"],
+            labels: statusLabels,
             datasets: [
               {
-                data: [45, 25, 20, 10],
-                backgroundColor: [brand, brandLight, "#2563eb", "#16a34a"],
+                data: statusData,
+                backgroundColor: statusColors,
                 borderWidth: 0,
                 spacing: 3,
               },
@@ -300,16 +420,16 @@ export default {
         })
       );
 
-      // Area
+      // Area Chart (Revenue + Orders per month)
       this.charts.push(
         new Chart(this.$refs.areaChart, {
           type: "line",
           data: {
-            labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+            labels: recentMonths,
             datasets: [
               {
                 label: "Orders",
-                data: [120, 180, 150, 220, 280, 350, 310],
+                data: recentOrders,
                 borderColor: brand,
                 backgroundColor: brand + "15",
                 fill: true,
@@ -317,7 +437,7 @@ export default {
               },
               {
                 label: "Revenue (K)",
-                data: [85, 120, 110, 160, 200, 280, 250],
+                data: recentRevenue,
                 borderColor: "#2563eb",
                 backgroundColor: "#2563eb10",
                 fill: true,

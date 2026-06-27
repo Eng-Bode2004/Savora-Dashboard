@@ -251,6 +251,56 @@
             </router-link>
           </div>
         </div>
+
+        <!-- Analytics Overview -->
+        <div class="pcard">
+          <div class="pcard-header">
+            <h5>Analytics Overview</h5>
+            <router-link to="/analytics" class="link-brand"
+              >View Full →</router-link
+            >
+          </div>
+          <div class="pcard-body" style="padding-top: 12px">
+            <div class="analytics-mini-grid">
+              <div class="analytics-mini-item">
+                <span class="analytics-mini-value">{{
+                  analyticsSummary.orders
+                }}</span>
+                <span class="analytics-mini-label">Orders</span>
+              </div>
+              <div class="analytics-mini-item">
+                <span class="analytics-mini-value"
+                  >${{ analyticsSummary.revenue }}</span
+                >
+                <span class="analytics-mini-label">Revenue</span>
+              </div>
+              <div class="analytics-mini-item">
+                <span class="analytics-mini-value">{{
+                  analyticsSummary.chiefs
+                }}</span>
+                <span class="analytics-mini-label">Active Chiefs</span>
+              </div>
+              <div class="analytics-mini-item">
+                <span class="analytics-mini-value">{{
+                  analyticsSummary.users
+                }}</span>
+                <span class="analytics-mini-label">Users</span>
+              </div>
+            </div>
+            <router-link
+              to="/analytics"
+              class="btn-ghost"
+              style="
+                width: 100%;
+                justify-content: center;
+                margin-top: 14px;
+                display: flex;
+              "
+            >
+              <i class="bi bi-bar-chart-fill"></i> View Full Analytics
+            </router-link>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -269,6 +319,12 @@ export default {
       zonesLoading: true,
       categoriesLoading: true,
       pendingCount: 2,
+      analyticsSummary: {
+        orders: "—",
+        revenue: "—",
+        chiefs: "—",
+        users: "—",
+      },
       stats: [
         {
           label: "Total Zones",
@@ -354,6 +410,7 @@ export default {
       this.loadZones(),
       this.loadCategories(),
       this.loadChiefs(),
+      this.loadAnalytics(),
     ]);
   },
   methods: {
@@ -389,6 +446,37 @@ export default {
         this.stats[2].value = String(activeCount || users.length);
       } catch {
         this.stats[2].value = "12";
+      }
+    },
+    async loadAnalytics() {
+      try {
+        const [orderRes, chiefRes, userRes] = await Promise.all([
+          axios.get("/api/v2/chief-profile/order/admin/all"),
+          axios.get("/api/v2/chief-profile/"),
+          axios.get("/api/v1/users/"),
+        ]);
+        const orderData = orderRes.data;
+        const chiefs = Array.isArray(chiefRes.data)
+          ? chiefRes.data
+          : chiefRes.data.profiles
+          ? chiefRes.data.profiles
+          : chiefRes.data.chiefs
+          ? chiefRes.data.chiefs
+          : [];
+        const users = Array.isArray(userRes.data) ? userRes.data : [];
+        this.analyticsSummary = {
+          orders: String(orderData.total || orderData.orders?.length || 0),
+          revenue: String(Math.round(orderData.totalRevenue || 0)),
+          chiefs: String(chiefs.length),
+          users: String(users.length),
+        };
+      } catch {
+        this.analyticsSummary = {
+          orders: "0",
+          revenue: "0",
+          chiefs: "0",
+          users: "0",
+        };
       }
     },
     handleExport() {
@@ -641,6 +729,36 @@ export default {
 .pending-label {
   font-size: 0.875rem;
   color: var(--text-secondary);
+}
+
+/* Analytics Mini */
+.analytics-mini-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.analytics-mini-item {
+  text-align: center;
+  padding: 12px 8px;
+  background: var(--bg);
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+}
+.analytics-mini-value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--brand);
+  line-height: 1.2;
+}
+.analytics-mini-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 /* Link */

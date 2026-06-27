@@ -29,6 +29,28 @@ module.exports = defineConfig({
         target: "https://savorarole-services-production.up.railway.app",
         changeOrigin: true,
       },
+      "/api/v1/payment-provider": {
+        target:
+          "https://savorapaymentprovider-services-production.up.railway.app",
+        changeOrigin: true,
+      },
+      "/api/v2/chief-profile": {
+        target: "https://savora-chiefprofileservices-production.up.railway.app",
+        changeOrigin: true,
+      },
+      "/api/v2/driver-profile": {
+        target:
+          "https://savoradriverprofile-services-production.up.railway.app",
+        changeOrigin: true,
+      },
+      "/api/v1/address": {
+        target: "https://savoraaddress-services-production.up.railway.app",
+        changeOrigin: true,
+      },
+      "/api/v1/preferred-dishes-chief": {
+        target: "https://savoradishprefered-services-production.up.railway.app",
+        changeOrigin: true,
+      },
       "/api/v1": {
         target: "https://misschief-developing-2.onrender.com",
         changeOrigin: true,

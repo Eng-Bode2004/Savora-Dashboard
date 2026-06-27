@@ -10,6 +10,9 @@ import ReportsPage from "@/views/ReportsPage.vue";
 import MembershipPlans from "@/views/MembershipPlans.vue"; // ← NEW
 import RolesPage from "@/views/RolesPage.vue";
 import InventoryPage from "@/views/InventoryPage.vue";
+import DishAvailabilityPage from "@/views/DishAvailabilityPage.vue";
+import PaymentProvider from "@/views/PaymentProvider.vue";
+import PaymentVerification from "@/views/PaymentVerification.vue";
 
 const routes = [
   {
@@ -58,6 +61,16 @@ const routes = [
     name: "MembershipPlans",
     component: MembershipPlans,
   },
+  {
+    path: "/payment-verification",
+    name: "PaymentVerification",
+    component: PaymentVerification,
+  },
+  {
+    path: "/earnings-settlement",
+    name: "EarningsSettlement",
+    component: () => import("@/views/EarningsSettlement.vue"),
+  },
   // ──────────────────────────────────────────────────────────────────
   {
     path: "/roles",
@@ -68,6 +81,16 @@ const routes = [
     path: "/inventory",
     name: "Inventory",
     component: InventoryPage,
+  },
+  {
+    path: "/dish-availability",
+    name: "DishAvailability",
+    component: DishAvailabilityPage,
+  },
+  {
+    path: "/payment-provider",
+    name: "PaymentProvider",
+    component: PaymentProvider,
   },
   {
     path: "/about",
