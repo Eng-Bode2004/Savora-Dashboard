@@ -71,6 +71,7 @@
             <thead>
               <tr>
                 <th style="width: 80px">ID</th>
+                <th style="width: 64px">Image</th>
                 <th>Name</th>
                 <th>Description</th>
                 <th
@@ -88,6 +89,18 @@
               >
                 <td>
                   <span class="id-badge">#{{ shortId(role.id) }}</span>
+                </td>
+                <td>
+                  <div class="dish-thumb">
+                    <img
+                      :src="
+                        role.imageUrl || 'https://placehold.co/60x60?text=R'
+                      "
+                      @error="
+                        $event.target.src = 'https://placehold.co/60x60?text=R'
+                      "
+                    />
+                  </div>
                 </td>
                 <td>
                   <div class="role-name-row">
@@ -183,8 +196,26 @@
         </div>
 
         <div class="form-group">
-          <label class="field-label">Image URL</label>
-          <div class="field-icon-wrap">
+          <label class="field-label">Image</label>
+          <div class="image-upload-row">
+            <div class="image-preview" v-if="form.imageUrl || imagePreview">
+              <img :src="imagePreview || form.imageUrl" alt="Preview" />
+              <button class="remove-img" @click="removeImage" type="button">
+                <i class="bi bi-x"></i>
+              </button>
+            </div>
+            <label class="upload-btn" :class="{ uploading }">
+              <i class="bi bi-cloud-arrow-up"></i>
+              <span>{{ uploading ? "Uploading..." : "Choose Image" }}</span>
+              <input
+                type="file"
+                accept="image/*"
+                @change="handleImageUpload"
+                hidden
+              />
+            </label>
+          </div>
+          <div class="field-icon-wrap" style="margin-top: 8px">
             <i class="field-icon bi bi-image"></i>
             <input
               class="field-input"
@@ -265,6 +296,9 @@ export default {
       },
       confirmVisible: false,
       confirmTarget: null,
+      uploading: false,
+      imagePreview: null,
+      imagesEndpoint: "/api/v2/images/role-image",
     };
   },
   computed: {
@@ -307,6 +341,7 @@ export default {
     openCreateModal() {
       this.editingId = null;
       this.formLang = "english";
+      this.imagePreview = null;
       this.form = {
         imageUrl: "",
         arabic_name: "",
@@ -325,6 +360,7 @@ export default {
     async openEditModal(role) {
       this.editingId = role.id;
       this.formLang = "english";
+      this.imagePreview = null;
       try {
         const res = await axios.get(API_BASE + "/" + role.id);
         const data = res.data.data || {};
@@ -353,6 +389,44 @@ export default {
     closeModal() {
       this.modalVisible = false;
       this.editingId = null;
+      this.imagePreview = null;
+    },
+    async handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      this.uploading = true;
+      try {
+        const fd = new FormData();
+        fd.append("image", file);
+        const res = await axios.post(this.imagesEndpoint, fd);
+        const url =
+          res.data?.data?.URL ||
+          res.data?.data?.url ||
+          res.data?.data?.image ||
+          "";
+        if (url) {
+          this.form.imageUrl = url;
+          this.imagePreview = null;
+        }
+        store.showToast({
+          type: "success",
+          title: "Uploaded",
+          message: "Image uploaded.",
+        });
+      } catch {
+        store.showToast({
+          type: "error",
+          title: "Upload Failed",
+          message: "Could not upload image.",
+        });
+      } finally {
+        this.uploading = false;
+        e.target.value = "";
+      }
+    },
+    removeImage() {
+      this.form.imageUrl = "";
+      this.imagePreview = null;
     },
     async createRole() {
       try {
@@ -595,5 +669,75 @@ export default {
   resize: vertical;
   min-height: 60px;
   font-family: var(--font-body);
+}
+.image-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.image-preview {
+  position: relative;
+  width: 100px;
+  height: 70px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+}
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.remove-img {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--r-md);
+  border: 2px dashed var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.upload-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-pale);
+}
+.upload-btn.uploading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.dish-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+}
+.dish-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 </style>

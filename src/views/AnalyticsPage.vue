@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="analytics-page">
     <div class="page-header">
       <div class="page-header-left">
@@ -108,7 +108,7 @@ export default {
       kpis: [
         {
           label: "Total Revenue",
-          value: "—",
+          value: "â€”",
           icon: "bi bi-currency-dollar",
           bg: "rgba(200,120,42,0.12)",
           color: "var(--brand)",
@@ -119,7 +119,7 @@ export default {
         },
         {
           label: "Active Users",
-          value: "—",
+          value: "â€”",
           icon: "bi bi-people-fill",
           bg: "rgba(37,99,235,0.10)",
           color: "var(--info)",
@@ -130,7 +130,7 @@ export default {
         },
         {
           label: "Orders",
-          value: "—",
+          value: "â€”",
           icon: "bi bi-bag-fill",
           bg: "rgba(22,163,74,0.10)",
           color: "var(--success)",
@@ -141,7 +141,7 @@ export default {
         },
         {
           label: "Avg Rating",
-          value: "—",
+          value: "â€”",
           icon: "bi bi-star-fill",
           bg: "rgba(217,119,6,0.10)",
           color: "var(--warning)",
@@ -176,8 +176,8 @@ export default {
     async fetchData() {
       try {
         const [orderRes, chiefRes, userRes] = await Promise.all([
-          axios.get("/api/v2/chief-profile/order/admin/all"),
-          axios.get("/api/v2/chief-profile/"),
+          axios.get("/api/v2/shop-owner-profile/order/admin/all"),
+          axios.get("/api/v2/shop-owner-profile/"),
           axios.get("/api/v1/users/"),
         ]);
         const orderData = orderRes.data;
@@ -202,7 +202,7 @@ export default {
           .reduce((s, o) => s + (o.rating || 0), 0);
         const avgRatingVal = completed.filter((o) => o.rating).length
           ? (avgRating / completed.filter((o) => o.rating).length).toFixed(1)
-          : "—";
+          : "â€”";
 
         this.kpis[0].value = `EGP ${totalRevenue.toLocaleString()}`;
         this.kpis[1].value = String(this.users.length);
@@ -237,12 +237,12 @@ export default {
     },
     renderCharts() {
       const style = getComputedStyle(document.documentElement);
-      const brand = style.getPropertyValue("--brand").trim() || "#c8782a";
+      const brand = style.getPropertyValue("--brand").trim() || "#c9a24b";
       const brandLight =
-        style.getPropertyValue("--brand-light").trim() || "#e8a04a";
+        style.getPropertyValue("--brand-light").trim() || "#e4c97a";
       const textMuted =
         style.getPropertyValue("--text-muted").trim() || "#a39d97";
-      const gridColor = style.getPropertyValue("--border").trim() || "#eae6df";
+      const gridColor = style.getPropertyValue("--border").trim() || "#eae3d3";
       const commonOpts = {
         responsive: true,
         maintainAspectRatio: false,
@@ -336,7 +336,7 @@ export default {
       this.charts.forEach((c) => c.destroy());
       this.charts = [];
 
-      // Line Chart (User Growth → Orders over time)
+      // Line Chart (User Growth â†’ Orders over time)
       this.charts.push(
         new Chart(this.$refs.lineChart, {
           type: "line",
@@ -559,3 +559,4 @@ export default {
   color: var(--text-primary);
 }
 </style>
+

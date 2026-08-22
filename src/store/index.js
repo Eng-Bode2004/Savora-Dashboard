@@ -1,5 +1,5 @@
 /**
- * Reactive global store for Miss Chef Admin.
+ * Reactive global store for Jewar Admin.
  * Simple reactive state management using Vue 3 reactivity.
  */
 import { reactive, computed } from "vue";
@@ -15,7 +15,7 @@ const state = reactive({
   currentUser: {
     id: 1,
     name: "Admin User",
-    email: "admin@misschef.com",
+    email: "admin@jewar.com",
     avatar: null,
     role: "admin", // admin | manager | staff | viewer
   },

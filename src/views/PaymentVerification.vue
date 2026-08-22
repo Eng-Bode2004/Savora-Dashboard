@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="payment-verification">
     <div class="page-header">
       <div>
@@ -29,7 +29,7 @@
             <td>{{ o.customer_id?.slice(-8) }}</td>
             <td>
               <span v-for="(item, i) in o.items" :key="i"
-                >{{ item.qty }}× {{ item.name }}<br
+                >{{ item.qty }}Ã— {{ item.name }}<br
               /></span>
             </td>
             <td>EGP {{ o.total }}</td>
@@ -121,7 +121,7 @@ export default {
       this.loading = true;
       try {
         const res = await axios.get(
-          "https://savora-chiefprofileservices-production.up.railway.app/api/v2/chief-profile/admin/pending-payments"
+          "https://jewarshopowner-services-production.up.railway.app/api/v2/shop-owner-profile/admin/pending-payments"
         );
         this.orders = res.data.orders || [];
       } catch (e) {
@@ -139,7 +139,7 @@ export default {
       this.loadingAction = orderId;
       try {
         await axios.patch(
-          `https://savora-chiefprofileservices-production.up.railway.app/api/v2/chief-profile/order/${orderId}/payment-verify`,
+          `https://jewarshopowner-services-production.up.railway.app/api/v2/shop-owner-profile/order/${orderId}/payment-verify`,
           { status }
         );
         store.showToast({
@@ -322,3 +322,4 @@ td {
   color: #9ca3af;
 }
 </style>
+

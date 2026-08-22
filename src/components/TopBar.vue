@@ -8,7 +8,7 @@
     <!-- Breadcrumb / page title -->
     <div class="topbar-left">
       <div class="breadcrumb-trail">
-        <span class="bc-root">Savora</span>
+        <span class="bc-root">Jewar</span>
         <i class="bi bi-chevron-right bc-sep"></i>
         <span class="bc-current">{{ currentPageName }}</span>
       </div>
@@ -273,7 +273,7 @@ export default {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(200, 120, 42, 0.25);
+  box-shadow: 0 2px 8px rgba(201, 162, 75, 0.25);
 }
 
 /* ---- Notification Dropdown ---- */
@@ -336,7 +336,7 @@ export default {
   background: var(--brand-pale);
 }
 .notif-item.unread {
-  background: rgba(200, 120, 42, 0.04);
+  background: rgba(201, 162, 75, 0.06);
 }
 .notif-icon-sm {
   width: 32px;

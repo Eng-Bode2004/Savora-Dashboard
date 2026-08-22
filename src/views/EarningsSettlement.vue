@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="earnings-settlement">
     <div class="page-header">
       <h2>Earnings Settlement</h2>
@@ -92,7 +92,7 @@ export default {
       try {
         const url =
           this.selectedRole === "chef"
-            ? "https://savora-chiefprofileservices-production.up.railway.app/api/v2/chief-profile"
+            ? "https://jewarshopowner-services-production.up.railway.app/api/v2/shop-owner-profile"
             : "https://savoradriverprofile-services-production.up.railway.app/api/v2/driver-profile";
         const res = await axios.get(url);
         this.users = res.data.profiles || res.data.data || [];
@@ -111,7 +111,7 @@ export default {
       try {
         const url =
           this.selectedRole === "chef"
-            ? `https://savora-chiefprofileservices-production.up.railway.app/api/v2/chief-profile/admin/settle-earnings/chef/${id}`
+            ? `https://jewarshopowner-services-production.up.railway.app/api/v2/shop-owner-profile/admin/settle-earnings/chef/${id}`
             : `https://savoradriverprofile-services-production.up.railway.app/api/v2/driver-profile/admin/settle-earnings/${id}`;
         await axios.patch(url);
         store.showToast({
@@ -158,3 +158,4 @@ export default {
   font-size: 0.85rem;
 }
 </style>
+

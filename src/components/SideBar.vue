@@ -11,13 +11,13 @@
     <div class="sidebar-brand">
       <div class="brand-logo-wrap">
         <div class="brand-logo">
-          <img src="../assets/photo_2025-12-10_12-11-53.jpg" alt="Savora" />
+          <img src="../assets/photo_2025-12-10_12-11-53.jpg" alt="Jewar" />
         </div>
         <div class="brand-logo-ring"></div>
       </div>
       <transition name="text-reveal">
         <div v-if="!collapsed" class="brand-name">
-          <span class="brand-title">Savora</span>
+          <span class="brand-title">Jewar</span>
           <span class="brand-sub">
             <span class="sub-dot"></span>Admin Panel
           </span>
@@ -299,28 +299,28 @@ export default {
 
 <style scoped>
 /* ════════════════════════════════════════════
-   PREMIUM SIDEBAR — Savora Admin
+   PREMIUM SIDEBAR — Jewar Admin
    Aesthetic: Warm luxury / refined dark glass
 ════════════════════════════════════════════ */
 
 /* ── CSS Variables ── */
 .sidebar {
-  --brand: #c8782a;
-  --brand-light: #e09448;
-  --brand-glow: rgba(200, 120, 42, 0.22);
-  --brand-subtle: rgba(200, 120, 42, 0.08);
-  --gold: #d4a843;
-  --gold-glow: rgba(212, 168, 67, 0.25);
+  --brand: #c9a24b;
+  --brand-light: #e4c97a;
+  --brand-glow: rgba(201, 162, 75, 0.22);
+  --brand-subtle: rgba(201, 162, 75, 0.08);
+  --gold: #c9a24b;
+  --gold-glow: rgba(201, 162, 75, 0.25);
 
-  --bg-base: rgba(252, 250, 247, 0.92);
+  --bg-base: rgba(251, 248, 239, 0.92);
   --bg-elevated: rgba(255, 255, 255, 0.85);
-  --bg-hover: rgba(200, 120, 42, 0.06);
+  --bg-hover: rgba(201, 162, 75, 0.08);
 
-  --border: rgba(200, 120, 42, 0.12);
+  --border: rgba(201, 162, 75, 0.16);
   --border-soft: rgba(0, 0, 0, 0.06);
 
-  --text-primary: #1c1914;
-  --text-secondary: #5a4e42;
+  --text-primary: #1c1917;
+  --text-secondary: #5c5547;
   --text-muted: #a09080;
 
   --sidebar-w: 260px;
@@ -333,16 +333,16 @@ export default {
 }
 
 [data-theme="dark"] .sidebar {
-  --bg-base: rgba(14, 12, 10, 0.94);
-  --bg-elevated: rgba(24, 20, 16, 0.9);
-  --bg-hover: rgba(200, 120, 42, 0.1);
+  --bg-base: rgba(11, 31, 23, 0.94);
+  --bg-elevated: rgba(21, 58, 43, 0.9);
+  --bg-hover: rgba(201, 162, 75, 0.12);
 
-  --border: rgba(200, 120, 42, 0.14);
+  --border: rgba(201, 162, 75, 0.18);
   --border-soft: rgba(255, 255, 255, 0.05);
 
-  --text-primary: #f5ede0;
-  --text-secondary: #c4a882;
-  --text-muted: #6b5840;
+  --text-primary: #f6f1e4;
+  --text-secondary: #cfc4a5;
+  --text-muted: #857a5e;
 }
 
 /* ── Shell ── */
@@ -391,7 +391,7 @@ export default {
   left: -60px;
   background: radial-gradient(
     circle,
-    rgba(200, 120, 42, 0.14) 0%,
+    rgba(201, 162, 75, 0.14) 0%,
     transparent 65%
   );
   animation: orb-drift 8s ease-in-out infinite alternate;
@@ -403,7 +403,7 @@ export default {
   right: -70px;
   background: radial-gradient(
     circle,
-    rgba(212, 168, 67, 0.1) 0%,
+    rgba(201, 162, 75, 0.1) 0%,
     transparent 65%
   );
   animation: orb-drift 10s ease-in-out infinite alternate-reverse;
@@ -428,7 +428,7 @@ export default {
   position: relative;
   z-index: 1;
   border-bottom: 1px solid var(--border);
-  background: linear-gradient(135deg, rgba(200, 120, 42, 0.04) 100%);
+  background: linear-gradient(135deg, rgba(201, 162, 75, 0.04) 100%);
 }
 
 .brand-logo-wrap {
@@ -442,7 +442,7 @@ export default {
   overflow: hidden;
   position: relative;
   z-index: 1;
-  box-shadow: 0 4px 16px rgba(200, 120, 42, 0.28), 0 1px 4px rgba(0, 0, 0, 0.12),
+  box-shadow: 0 4px 16px rgba(201, 162, 75, 0.28), 0 1px 4px rgba(0, 0, 0, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 .brand-logo img {
@@ -454,7 +454,7 @@ export default {
   position: absolute;
   inset: -3px;
   border-radius: 16px;
-  border: 1.5px solid rgba(200, 120, 42, 0.35);
+  border: 1.5px solid rgba(201, 162, 75, 0.35);
   background: transparent;
   animation: ring-pulse 3s ease-in-out infinite;
 }
@@ -577,13 +577,13 @@ export default {
   position: relative;
   z-index: 1;
   scrollbar-width: thin;
-  scrollbar-color: rgba(200, 120, 42, 0.2) transparent;
+  scrollbar-color: rgba(201, 162, 75, 0.2) transparent;
 }
 .sidebar-nav::-webkit-scrollbar {
   width: 3px;
 }
 .sidebar-nav::-webkit-scrollbar-thumb {
-  background: rgba(200, 120, 42, 0.25);
+  background: rgba(201, 162, 75, 0.25);
   border-radius: 99px;
 }
 
@@ -663,20 +663,20 @@ export default {
 .nav-item.router-link-exact-active {
   background: linear-gradient(
     135deg,
-    rgba(200, 120, 42, 0.12) 0%,
-    rgba(200, 120, 42, 0.06) 100%
+    rgba(201, 162, 75, 0.12) 0%,
+    rgba(201, 162, 75, 0.06) 100%
   );
   color: var(--brand);
   font-weight: 650;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset,
-    0 2px 8px rgba(200, 120, 42, 0.12);
+    0 2px 8px rgba(201, 162, 75, 0.12);
 }
 .nav-item.router-link-exact-active .nav-item-track {
   opacity: 1;
   transform: scaleY(1);
 }
 .nav-item.router-link-exact-active .nav-icon {
-  background: rgba(200, 120, 42, 0.14);
+  background: rgba(201, 162, 75, 0.14);
   box-shadow: 0 0 12px var(--brand-glow);
 }
 .nav-item.router-link-exact-active .icon-glow {
@@ -808,7 +808,7 @@ export default {
   height: 6px;
   background: radial-gradient(
     ellipse,
-    rgba(200, 120, 42, 0.3),
+    rgba(201, 162, 75, 0.3),
     transparent 70%
   );
   border-radius: 50%;
@@ -825,8 +825,8 @@ export default {
   border-radius: var(--r-md);
   background: linear-gradient(
     135deg,
-    rgba(212, 168, 67, 0.04) 0%,
-    rgba(200, 120, 42, 0.04) 100%
+    rgba(201, 162, 75, 0.04) 0%,
+    rgba(201, 162, 75, 0.04) 100%
   );
   pointer-events: none;
 }
@@ -845,18 +845,18 @@ export default {
   opacity: 1;
 }
 .premium-track {
-  background: linear-gradient(to bottom, #f0c040, #d4a843);
+  background: linear-gradient(to bottom, #e4c97a, #c9a24b);
   box-shadow: 0 0 8px var(--gold-glow);
 }
 .premium-chip {
   font-size: 0.56rem;
   font-weight: 900;
   letter-spacing: 0.12em;
-  background: linear-gradient(135deg, #d4a843, #c8782a);
+  background: linear-gradient(135deg, #c9a24b, #8a6f32);
   color: #fff;
   padding: 2px 7px;
   border-radius: 6px;
-  box-shadow: 0 2px 8px rgba(212, 168, 67, 0.35);
+  box-shadow: 0 2px 8px rgba(201, 162, 75, 0.35);
 }
 
 /* ── Footer ── */
@@ -897,8 +897,8 @@ export default {
   inset: 0;
   background: linear-gradient(
     135deg,
-    rgba(200, 120, 42, 0.07) 0%,
-    rgba(212, 168, 67, 0.05) 100%
+    rgba(201, 162, 75, 0.07) 0%,
+    rgba(201, 162, 75, 0.05) 100%
   );
   opacity: 0;
   transition: opacity 0.2s;
@@ -936,7 +936,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(200, 120, 42, 0.35),
+  box-shadow: 0 4px 12px rgba(201, 162, 75, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.3);
   position: relative;
   z-index: 1;
@@ -945,7 +945,7 @@ export default {
   position: absolute;
   inset: -2px;
   border-radius: 14px;
-  border: 1.5px solid rgba(200, 120, 42, 0.3);
+  border: 1.5px solid rgba(201, 162, 75, 0.3);
   animation: ring-pulse 3s ease-in-out infinite;
 }
 .avatar-status {

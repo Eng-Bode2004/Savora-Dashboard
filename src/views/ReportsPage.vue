@@ -233,7 +233,7 @@ export default {
           {
             ID: 1,
             Name: "Admin User",
-            Email: "admin@misschef.com",
+            Email: "admin@jewar.com",
             Role: "Admin",
             Status: "Active",
             Joined: "Jan 15, 2024",
@@ -241,7 +241,7 @@ export default {
           {
             ID: 2,
             Name: "Sarah Manager",
-            Email: "sarah@misschef.com",
+            Email: "sarah@jewar.com",
             Role: "Manager",
             Status: "Active",
             Joined: "Mar 22, 2024",

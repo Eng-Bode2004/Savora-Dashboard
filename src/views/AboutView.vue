@@ -3,7 +3,7 @@
     <div class="page-header">
       <div class="page-header-left">
         <div class="page-eyebrow">About</div>
-        <h1 class="page-title">Miss Chef Platform</h1>
+        <h1 class="page-title">Jewar Platform</h1>
         <p class="page-subtitle">
           Your complete management hub for culinary professionals.
         </p>
@@ -14,10 +14,10 @@
     <div class="hero-card pcard">
       <div class="hero-content">
         <div class="hero-logo">
-          <img src="../assets/photo_2025-12-10_12-11-53.jpg" alt="Miss Chef" />
+          <img src="../assets/photo_2025-12-10_12-11-53.jpg" alt="Jewar" />
         </div>
         <div class="hero-text">
-          <h2 class="hero-title">Miss Chef Admin Panel</h2>
+          <h2 class="hero-title">Jewar Admin Panel</h2>
           <p class="hero-desc">
             A powerful, professional management platform designed to seamlessly
             connect culinary professionals with customers. Manage your delivery
@@ -111,9 +111,7 @@
 
     <!-- Footer note -->
     <div class="about-footer">
-      <p>
-        Built with ❤️ for the Miss Chef culinary platform. All rights reserved.
-      </p>
+      <p>Built with ❤️ for the Jewar platform. All rights reserved.</p>
     </div>
   </div>
 </template>
@@ -128,7 +126,7 @@ export default {
           title: "Zone Management",
           desc: "Define and manage delivery zones with interactive map polygon drawing.",
           icon: "bi bi-map-fill",
-          iconBg: "rgba(200,120,42,0.1)",
+          iconBg: "rgba(201,162,75,0.1)",
           iconColor: "var(--brand)",
         },
         {
@@ -217,7 +215,7 @@ export default {
           name: "Development Team",
           role: "Full-stack Engineering",
           icon: "bi bi-code-slash",
-          color: "rgba(200,120,42,0.12)",
+          color: "rgba(201,162,75,0.12)",
         },
         {
           name: "UI / UX Design",
@@ -264,7 +262,7 @@ export default {
   border-radius: var(--r-lg);
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 4px 20px rgba(200, 120, 42, 0.2);
+  box-shadow: 0 4px 20px rgba(201, 162, 75, 0.2);
 }
 .hero-logo img {
   width: 100%;

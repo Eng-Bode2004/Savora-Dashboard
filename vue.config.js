@@ -1,19 +1,19 @@
-const { defineConfig } = require("@vue/cli-service");
+﻿const { defineConfig } = require("@vue/cli-service");
 module.exports = defineConfig({
   transpileDependencies: true,
   devServer: {
     proxy: {
       "/api/v2/images": {
-        target: "https://savora-imageservices-production.up.railway.app",
+        target: "https://jewarimage-services-production.up.railway.app",
         changeOrigin: true,
       },
       "/api/v1/categories": {
-        target: "https://savora-categoryservices-production.up.railway.app",
+        target: "https://jewarcategory-services-production.up.railway.app",
         changeOrigin: true,
       },
       "/api/v1/subcategories": {
         target:
-          "https://savora-subcategoriesservices-production.up.railway.app",
+          "https://jewarsubcategory-services-production.up.railway.app",
         changeOrigin: true,
       },
       "/api/v1/dishes": {
@@ -22,11 +22,15 @@ module.exports = defineConfig({
       },
       "/api/v1/az": {
         target:
-          "https://savora-availabilityzoneservices-production.up.railway.app",
+          "https://jewaravailabilityzone-services-production.up.railway.app",
         changeOrigin: true,
       },
       "/api/v1/roles": {
-        target: "https://savorarole-services-production.up.railway.app",
+        target: "https://jewarrole-services-production.up.railway.app",
+        changeOrigin: true,
+      },
+      "/api/v1/users": {
+        target: "https://jewaruser-services-production.up.railway.app",
         changeOrigin: true,
       },
       "/api/v1/payment-provider": {
@@ -34,8 +38,8 @@ module.exports = defineConfig({
           "https://savorapaymentprovider-services-production.up.railway.app",
         changeOrigin: true,
       },
-      "/api/v2/chief-profile": {
-        target: "https://savora-chiefprofileservices-production.up.railway.app",
+      "/api/v2/shop-owner-profile": {
+        target: "https://jewarshopowner-services-production.up.railway.app",
         changeOrigin: true,
       },
       "/api/v2/driver-profile": {
@@ -58,3 +62,4 @@ module.exports = defineConfig({
     },
   },
 });
+

@@ -258,7 +258,7 @@ export default {
           label: "Total Subscribers",
           value: s.totalSubscribers,
           icon: "bi bi-people-fill",
-          bg: "#fdf3e7",
+          bg: "#f6f1e4",
           color: "var(--brand)",
         },
         {

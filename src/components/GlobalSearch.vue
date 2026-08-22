@@ -565,7 +565,7 @@ export default {
 }
 
 :deep(.gsearch-highlight) {
-  background: rgba(200, 120, 42, 0.2);
+  background: rgba(201, 162, 75, 0.2);
   color: var(--brand);
   padding: 0 1px;
   border-radius: 2px;

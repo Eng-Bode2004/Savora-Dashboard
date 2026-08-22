@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="dashboard">
     <!-- Page Header -->
     <div class="page-header">
@@ -125,7 +125,7 @@
           <div class="pcard-header">
             <h5>Zone Overview</h5>
             <router-link to="/availability" class="link-brand"
-              >Manage →</router-link
+              >Manage â†’</router-link
             >
           </div>
           <div class="pcard-body">
@@ -169,7 +169,7 @@
                   "
                 >
                   No zones yet.
-                  <router-link to="/availability">Add one →</router-link>
+                  <router-link to="/availability">Add one â†’</router-link>
                 </p>
               </div>
             </div>
@@ -181,7 +181,7 @@
           <div class="pcard-header">
             <h5>Categories</h5>
             <router-link to="/Categories" class="link-brand"
-              >Manage →</router-link
+              >Manage â†’</router-link
             >
           </div>
           <div class="pcard-body">
@@ -214,7 +214,7 @@
                   "
                 >
                   No categories.
-                  <router-link to="/Categories">Add one →</router-link>
+                  <router-link to="/Categories">Add one â†’</router-link>
                 </p>
               </div>
             </div>
@@ -226,7 +226,7 @@
           <div class="pcard-header">
             <h5>Pending Approvals</h5>
             <router-link to="/Activate" class="link-brand"
-              >View All →</router-link
+              >View All â†’</router-link
             >
           </div>
           <div class="pcard-body" style="padding-top: 12px">
@@ -257,7 +257,7 @@
           <div class="pcard-header">
             <h5>Analytics Overview</h5>
             <router-link to="/analytics" class="link-brand"
-              >View Full →</router-link
+              >View Full â†’</router-link
             >
           </div>
           <div class="pcard-body" style="padding-top: 12px">
@@ -320,15 +320,15 @@ export default {
       categoriesLoading: true,
       pendingCount: 2,
       analyticsSummary: {
-        orders: "—",
-        revenue: "—",
-        chiefs: "—",
-        users: "—",
+        orders: "â€”",
+        revenue: "â€”",
+        chiefs: "â€”",
+        users: "â€”",
       },
       stats: [
         {
           label: "Total Zones",
-          value: "—",
+          value: "â€”",
           icon: "bi bi-map-fill",
           iconBg: "rgba(200,120,42,0.12)",
           iconColor: "var(--brand)",
@@ -339,7 +339,7 @@ export default {
         },
         {
           label: "Categories",
-          value: "—",
+          value: "â€”",
           icon: "bi bi-tags-fill",
           iconBg: "rgba(37,99,235,0.10)",
           iconColor: "var(--info)",
@@ -350,7 +350,7 @@ export default {
         },
         {
           label: "Active Chiefs",
-          value: "—",
+          value: "â€”",
           icon: "bi bi-people-fill",
           iconBg: "rgba(22,163,74,0.10)",
           iconColor: "var(--success)",
@@ -451,8 +451,8 @@ export default {
     async loadAnalytics() {
       try {
         const [orderRes, chiefRes, userRes] = await Promise.all([
-          axios.get("/api/v2/chief-profile/order/admin/all"),
-          axios.get("/api/v2/chief-profile/"),
+          axios.get("/api/v2/shop-owner-profile/order/admin/all"),
+          axios.get("/api/v2/shop-owner-profile/"),
           axios.get("/api/v1/users/"),
         ]);
         const orderData = orderRes.data;
@@ -572,7 +572,7 @@ export default {
   flex-shrink: 0;
 }
 .qa-zone .qa-icon {
-  background: rgba(200, 120, 42, 0.12);
+  background: rgba(201, 162, 75, 0.12);
   color: var(--brand);
 }
 .qa-cat .qa-icon {
@@ -797,3 +797,4 @@ export default {
   }
 }
 </style>
+

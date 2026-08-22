@@ -59,7 +59,7 @@ export default {
 
 <style>
 /* ============================================================
-   GLOBAL DESIGN SYSTEM — MISS CHEF ADMIN
+   GLOBAL DESIGN SYSTEM — JEWAR ADMIN
    ============================================================ */
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
 *,
@@ -72,17 +72,17 @@ export default {
 
 :root {
   /* Brand Palette */
-  --brand: #c8782a;
-  --brand-light: #e8a04a;
-  --brand-pale: #fdf3e7;
-  --brand-glow: rgba(200, 120, 42, 0.18);
+  --brand: #c9a24b;
+  --brand-light: #e4c97a;
+  --brand-pale: #fbf8ef;
+  --brand-glow: rgba(201, 162, 75, 0.18);
 
   /* Neutrals */
-
+  --bg: #fbf8ef;
   --bg-card: #ffffff;
-  --bg-input: #fafaf8;
-  --border: #eae6df;
-  --border-strong: #d4cec4;
+  --bg-input: #f6f1e4;
+  --border: #eae3d3;
+  --border-strong: #d6cdb8;
 
   /* Text */
   --text-primary: #1c1917;
@@ -112,7 +112,7 @@ export default {
     0 2px 4px rgba(28, 25, 23, 0.04);
   --shadow-lg: 0 12px 40px rgba(28, 25, 23, 0.1),
     0 4px 8px rgba(28, 25, 23, 0.06);
-  --shadow-brand: 0 4px 20px rgba(200, 120, 42, 0.28);
+  --shadow-brand: 0 4px 20px rgba(201, 162, 75, 0.28);
 
   /* Radius */
   --r-sm: 8px;
@@ -151,18 +151,18 @@ h6,
 }
 /* ---- Dark Mode ---- */
 [data-theme="dark"] {
-  --bg: #121212;
-  --bg-card: #1e1e1e;
-  --bg-input: #2a2a2a;
-  --border: #2e2e2e;
-  --border-strong: #3a3a3a;
+  --bg: #0b1f17;
+  --bg-card: #153a2b;
+  --bg-input: #1e4433;
+  --border: #2a4a38;
+  --border-strong: #3a5a46;
 
-  --text-primary: #f0ede8;
-  --text-secondary: #a8a29e;
-  --text-muted: #6b6560;
+  --text-primary: #f6f1e4;
+  --text-secondary: #c8bfa8;
+  --text-muted: #8f8772;
 
-  --brand-pale: rgba(200, 120, 42, 0.15);
-  --brand-glow: rgba(200, 120, 42, 0.25);
+  --brand-pale: rgba(201, 162, 75, 0.15);
+  --brand-glow: rgba(201, 162, 75, 0.25);
 
   --success-bg: rgba(22, 163, 74, 0.15);
   --warning-bg: rgba(217, 119, 6, 0.15);
@@ -172,7 +172,7 @@ h6,
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.4);
-  --shadow-brand: 0 4px 20px rgba(200, 120, 42, 0.35);
+  --shadow-brand: 0 4px 20px rgba(201, 162, 75, 0.35);
 }
 
 html,
@@ -406,7 +406,7 @@ body {
 }
 .btn-brand:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 6px 24px rgba(200, 120, 42, 0.38);
+  box-shadow: 0 6px 24px rgba(201, 162, 75, 0.38);
   color: #fff;
 }
 .btn-brand:disabled {
@@ -611,7 +611,7 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(200, 120, 42, 0.2);
+  box-shadow: 0 2px 8px rgba(201, 162, 75, 0.2);
 }
 
 /* ---- Empty State ---- */

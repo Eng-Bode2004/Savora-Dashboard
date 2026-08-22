@@ -1,6 +1,6 @@
-<template>
+﻿<template>
   <div class="activate-page">
-    <!-- ═══════════════════════════════════════════════════════════ PAGE HEADER -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• PAGE HEADER -->
     <div class="page-header">
       <div class="page-header-left">
         <div class="page-eyebrow">User Management</div>
@@ -48,7 +48,7 @@
       </div>
     </div>
 
-    <!-- ═════════════════════════════════════════════════ FILTER / SEARCH BAR -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• FILTER / SEARCH BAR -->
     <div class="pcard filter-card">
       <div class="pcard-body" style="padding: 16px 20px">
         <div class="filter-row">
@@ -96,7 +96,7 @@
       </div>
     </div>
 
-    <!-- ════════════════════════════════════════════════════════════ MAIN TABLE -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• MAIN TABLE -->
     <div class="pcard">
       <div class="pcard-body no-pad">
         <!-- Loading skeleton -->
@@ -204,7 +204,7 @@
                       class="bi bi-geo-alt"
                       style="color: var(--text-muted); margin-right: 4px"
                     ></i>
-                    {{ user.region || "—" }}
+                    {{ user.region || "â€”" }}
                   </span>
                 </td>
 
@@ -310,7 +310,7 @@
       </div>
     </div>
 
-    <!-- ═══════════════════════════════════════════════ DETAILS MODAL (SHARED) -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• DETAILS MODAL (SHARED) -->
     <teleport to="body">
       <transition name="modal-fade">
         <div
@@ -367,7 +367,7 @@
 
             <!-- Modal Body -->
             <div class="details-body">
-              <!-- ── Personal Info (both types) ── -->
+              <!-- â”€â”€ Personal Info (both types) â”€â”€ -->
               <div class="details-section">
                 <div class="section-title-row">
                   <i class="bi bi-person-fill section-icon"></i>
@@ -395,7 +395,7 @@
                 </div>
               </div>
 
-              <!-- ─────────────────── CHEF-SPECIFIC ────────────── -->
+              <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CHEF-SPECIFIC â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
               <template v-if="selectedUser.accountType === 'chef'">
                 <!-- Chef Information -->
                 <div class="details-section">
@@ -484,7 +484,7 @@
                     <p v-else>
                       Status:
                       {{
-                        selectedUser._profile?.Items_Can_Make_Status ||
+                        selectedUser._profile?.Products_Status ||
                         "pending"
                       }}
                     </p>
@@ -582,19 +582,19 @@
                     <div class="info-item">
                       <span class="info-label">Street</span>
                       <span class="info-value">{{
-                        selectedUser.address?.street || "—"
+                        selectedUser.address?.street || "â€”"
                       }}</span>
                     </div>
                     <div class="info-item">
                       <span class="info-label">City</span>
                       <span class="info-value">{{
-                        selectedUser.address?.city || "—"
+                        selectedUser.address?.city || "â€”"
                       }}</span>
                     </div>
                     <div class="info-item">
                       <span class="info-label">Country</span>
                       <span class="info-value">{{
-                        selectedUser.address?.country || "—"
+                        selectedUser.address?.country || "â€”"
                       }}</span>
                     </div>
                   </div>
@@ -610,20 +610,20 @@
                     <div class="info-item">
                       <span class="info-label">Provider</span>
                       <span class="info-value">{{
-                        selectedUser.paymentMethod?.provider || "—"
+                        selectedUser.paymentMethod?.provider || "â€”"
                       }}</span>
                     </div>
                     <div class="info-item">
                       <span class="info-label">Details</span>
                       <span class="info-value">{{
-                        selectedUser.paymentMethod?.details || "—"
+                        selectedUser.paymentMethod?.details || "â€”"
                       }}</span>
                     </div>
                   </div>
                 </div>
               </template>
 
-              <!-- ─────────────────── DRIVER-SPECIFIC ──────────── -->
+              <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ DRIVER-SPECIFIC â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
               <template v-if="selectedUser.accountType === 'driver'">
                 <!-- Delivery Information -->
                 <div class="details-section">
@@ -753,7 +753,7 @@
       </transition>
     </teleport>
 
-    <!-- ═══════════════════════════════════════════════ IMAGE PREVIEW LIGHTBOX -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• IMAGE PREVIEW LIGHTBOX -->
     <teleport to="body">
       <transition name="modal-fade">
         <div
@@ -775,7 +775,7 @@
       </transition>
     </teleport>
 
-    <!-- ═══════════════════════════════════════════════════ REJECT REASON MODAL -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• REJECT REASON MODAL -->
     <teleport to="body">
       <transition name="modal-fade">
         <div
@@ -890,7 +890,7 @@
       </transition>
     </teleport>
 
-    <!-- ════════════════════════════════════════════════════ DELETE CONFIRM -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• DELETE CONFIRM -->
     <ConfirmDialog
       :visible="showDeleteConfirm"
       title="Delete Account"
@@ -911,7 +911,7 @@ import axios from "axios";
 import store from "@/store";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 
-/* ── Placeholder images for mock data ── */
+/* â”€â”€ Placeholder images for mock data â”€â”€ */
 const DOC_IMG = "https://placehold.co/400x260/eae6df/a39d97?text=Document";
 
 export default {
@@ -920,29 +920,29 @@ export default {
 
   data() {
     return {
-      /* ── UI state ── */
+      /* â”€â”€ UI state â”€â”€ */
       searchQuery: "",
       filterStatus: "all",
       filterType: "all",
       loading: false,
 
-      /* ── Details modal ── */
+      /* â”€â”€ Details modal â”€â”€ */
       showDetailsModal: false,
       selectedUser: null,
       previewImageUrl: null,
       activeMenu: null,
-      /* ── Reject modal ── */
+      /* â”€â”€ Reject modal â”€â”€ */
       showRejectModal: false,
       userToReject: null,
       rejectionReason: "",
       rejectSubmitted: false,
       rejectFromModal: false,
 
-      /* ── Delete confirm ── */
+      /* â”€â”€ Delete confirm â”€â”€ */
       showDeleteConfirm: false,
       userToDelete: null,
 
-      /* ── Document definitions ── */
+      /* â”€â”€ Document definitions â”€â”€ */
       chefDocuments: [
         { key: "nationalIdFront", label: "National ID Front" },
         { key: "nationalIdBack", label: "National ID Back" },
@@ -955,11 +955,11 @@ export default {
         { key: "vehiclePhoto", label: "Vehicle Photo" },
       ],
 
-      /* ── API endpoint for chef verification ── */
-      chefApi: "/api/v2/chief-profile/",
+      /* â”€â”€ API endpoint for chef verification â”€â”€ */
+      chefApi: "/api/v2/shop-owner-profile/",
       driverApi: "/api/v2/driver-profile/",
 
-      /* ── Mock dataset ── */
+      /* â”€â”€ Mock dataset â”€â”€ */
       users: [],
     };
   },
@@ -1047,7 +1047,7 @@ export default {
       this.activeMenu = null;
     },
 
-    /* ══════ HELPERS ══════ */
+    /* â•â•â•â•â•â• HELPERS â•â•â•â•â•â• */
     _statusMap(status) {
       const map = {
         pending_review: "pending",
@@ -1082,7 +1082,7 @@ export default {
           nationalIdFront: p.National_ID_Front || DOC_IMG,
           nationalIdBack: p.National_ID_Back || DOC_IMG,
         },
-        healthCertificate: p.Health_Certificate || null,
+        healthCertificate: p.Commercial_Register || null,
         paymentMethod: p.Payment_Method || null,
         address: p.address
           ? {
@@ -1125,7 +1125,7 @@ export default {
       };
     },
 
-    /* ══════ DATA ══════ */
+    /* â•â•â•â•â•â• DATA â•â•â•â•â•â• */
     async fetchUsers() {
       this.loading = true;
 
@@ -1146,7 +1146,7 @@ export default {
       this.loading = false;
     },
 
-    /* ══════ STATUS MANAGEMENT ══════ */
+    /* â•â•â•â•â•â• STATUS MANAGEMENT â•â•â•â•â•â• */
     async updateStatus(id, newStatus) {
       const user = this.users.find((u) => u.id === id);
       if (!user) return;
@@ -1213,7 +1213,7 @@ export default {
       // Keep modal open so admin can see updated badge
     },
 
-    /* ══════ REJECT FLOW ══════ */
+    /* â•â•â•â•â•â• REJECT FLOW â•â•â•â•â•â• */
     openRejectDialog(user) {
       this.userToReject = user;
       this.rejectionReason = "";
@@ -1240,7 +1240,7 @@ export default {
       await this.updateStatus(user.id, "rejected");
     },
 
-    /* ══════ DELETE ══════ */
+    /* â•â•â•â•â•â• DELETE â•â•â•â•â•â• */
     confirmDeleteUser(user) {
       this.userToDelete = user;
       this.showDeleteConfirm = true;
@@ -1272,7 +1272,7 @@ export default {
       }
     },
 
-    /* ══════ DETAILS MODAL ══════ */
+    /* â•â•â•â•â•â• DETAILS MODAL â•â•â•â•â•â• */
     openDetails(user) {
       this.selectedUser = user;
       this.showDetailsModal = true;
@@ -1316,7 +1316,7 @@ export default {
       }
     },
 
-    /* ══════ DISHES ══════ */
+    /* â•â•â•â•â•â• DISHES â•â•â•â•â•â• */
     updateDishStatus(dish, status) {
       dish.status = status;
       store.showToast({
@@ -1326,12 +1326,12 @@ export default {
       });
     },
 
-    /* ══════ IMAGE PREVIEW ══════ */
+    /* â•â•â•â•â•â• IMAGE PREVIEW â•â•â•â•â•â• */
     openImagePreview(url) {
       if (url) this.previewImageUrl = url;
     },
 
-    /* ══════ HELPERS ══════ */
+    /* â•â•â•â•â•â• HELPERS â•â•â•â•â•â• */
     getInitials(name) {
       return name
         .split(" ")
@@ -1388,12 +1388,12 @@ function capitalize(s) {
 </script>
 
 <style scoped>
-/* ══ Page ══════════════════════════════════════════════════════════════════ */
+/* â•â• Page â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .activate-page {
   max-width: 1200px;
 }
 
-/* ══ Header stats ══════════════════════════════════════════════════════════ */
+/* â•â• Header stats â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .header-stats {
   display: flex;
   align-items: center;
@@ -1433,7 +1433,7 @@ function capitalize(s) {
   }
 }
 
-/* ══ Filter bar ════════════════════════════════════════════════════════════ */
+/* â•â• Filter bar â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .filter-card {
   margin-bottom: 16px;
 }
@@ -1497,9 +1497,9 @@ function capitalize(s) {
   color: var(--text-muted);
 }
 
-/* ══ Account type badges ════════════════════════════════════════════════════ */
+/* â•â• Account type badges â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .badge-type-chef {
-  background: #fdf3e7;
+  background: #f6f1e4;
   color: var(--brand);
 }
 .badge-type-driver {
@@ -1507,13 +1507,13 @@ function capitalize(s) {
   color: var(--info);
 }
 
-/* ══ Rejected badge ════════════════════════════════════════════════════════ */
+/* â•â• Rejected badge â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .badge-rejected {
   background: var(--danger-bg);
   color: var(--danger);
 }
 
-/* ══ Table cells ═══════════════════════════════════════════════════════════ */
+/* â•â• Table cells â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .profile-cell {
   display: flex;
   align-items: center;
@@ -1546,7 +1546,7 @@ function capitalize(s) {
   color: var(--text-secondary);
 }
 
-/* ══ Action buttons ════════════════════════════════════════════════════════ */
+/* â•â• Action buttons â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .action-cell {
   display: flex;
   justify-content: flex-end;
@@ -1722,7 +1722,7 @@ function capitalize(s) {
   border-color: var(--danger);
 }
 
-/* ══ Details Modal ═════════════════════════════════════════════════════════ */
+/* â•â• Details Modal â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .details-backdrop {
   position: fixed;
   inset: 0;
@@ -2040,7 +2040,7 @@ function capitalize(s) {
   flex-wrap: wrap;
 }
 
-/* ══ Reject Modal ══════════════════════════════════════════════════════════ */
+/* â•â• Reject Modal â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .reject-modal {
   background: var(--bg-card);
   border: 1.5px solid var(--border);
@@ -2072,7 +2072,7 @@ function capitalize(s) {
   color: var(--danger);
 }
 
-/* ══ Lightbox ══════════════════════════════════════════════════════════════ */
+/* â•â• Lightbox â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .lightbox-backdrop {
   position: fixed;
   inset: 0;
@@ -2118,7 +2118,7 @@ function capitalize(s) {
   color: #fff;
 }
 
-/* ══ Confirm icon (used inline) ════════════════════════════════════════════ */
+/* â•â• Confirm icon (used inline) â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .confirm-icon {
   flex-shrink: 0;
 }
@@ -2127,12 +2127,12 @@ function capitalize(s) {
   color: var(--danger);
 }
 
-/* ══ Row animation ═════════════════════════════════════════════════════════ */
+/* â•â• Row animation â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .chief-row {
   transition: background 0.15s;
 }
 
-/* ══ Modal transitions ═════════════════════════════════════════════════════ */
+/* â•â• Modal transitions â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .modal-fade-enter-active {
   transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -2152,7 +2152,7 @@ function capitalize(s) {
   transform: scale(0.97);
 }
 
-/* ══ Responsive ════════════════════════════════════════════════════════════ */
+/* â•â• Responsive â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 @media (max-width: 768px) {
   .info-grid {
     grid-template-columns: 1fr;
@@ -2172,3 +2172,4 @@ function capitalize(s) {
   }
 }
 </style>
+
