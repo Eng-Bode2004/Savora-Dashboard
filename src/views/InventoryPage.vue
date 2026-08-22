@@ -664,6 +664,17 @@ export default {
       for (const key of Object.keys(dish)) {
         if (key in this.form) this.form[key] = dish[key];
       }
+
+      if (
+        typeof dish.Subcategory_id === "object" &&
+        dish.Subcategory_id !== null
+      ) {
+        this.form.Subcategory_id =
+          dish.Subcategory_id._id || dish.Subcategory_id.id || "";
+      } else {
+        this.form.Subcategory_id = dish.Subcategory_id || "";
+      }
+
       this.imagePreview = null;
       this.activeLang = "english";
       this.showForm = true;

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="roles-page">
     <div class="page-header">
       <div class="page-header-left">

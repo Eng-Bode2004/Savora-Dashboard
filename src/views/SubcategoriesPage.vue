@@ -502,6 +502,13 @@ export default {
       for (const key of Object.keys(item)) {
         if (key in f) f[key] = item[key];
       }
+
+      if (typeof item.categoryId === "object" && item.categoryId !== null) {
+        f.categoryId = item.categoryId._id || item.categoryId.id || "";
+      } else {
+        f.categoryId = item.categoryId || "";
+      }
+
       // If item has only `name` (legacy) and no language-specific field, pre-fill english_name
       if (item.name && !f.english_name) f.english_name = item.name;
       this.form = f;

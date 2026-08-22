@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="analytics-page">
     <div class="page-header">
       <div class="page-header-left">
@@ -108,7 +108,7 @@ export default {
       kpis: [
         {
           label: "Total Revenue",
-          value: "â€”",
+          value: "—",
           icon: "bi bi-currency-dollar",
           bg: "rgba(200,120,42,0.12)",
           color: "var(--brand)",
@@ -119,7 +119,7 @@ export default {
         },
         {
           label: "Active Users",
-          value: "â€”",
+          value: "—",
           icon: "bi bi-people-fill",
           bg: "rgba(37,99,235,0.10)",
           color: "var(--info)",
@@ -130,7 +130,7 @@ export default {
         },
         {
           label: "Orders",
-          value: "â€”",
+          value: "—",
           icon: "bi bi-bag-fill",
           bg: "rgba(22,163,74,0.10)",
           color: "var(--success)",
@@ -141,7 +141,7 @@ export default {
         },
         {
           label: "Avg Rating",
-          value: "â€”",
+          value: "—",
           icon: "bi bi-star-fill",
           bg: "rgba(217,119,6,0.10)",
           color: "var(--warning)",
@@ -202,7 +202,7 @@ export default {
           .reduce((s, o) => s + (o.rating || 0), 0);
         const avgRatingVal = completed.filter((o) => o.rating).length
           ? (avgRating / completed.filter((o) => o.rating).length).toFixed(1)
-          : "â€”";
+          : "—";
 
         this.kpis[0].value = `EGP ${totalRevenue.toLocaleString()}`;
         this.kpis[1].value = String(this.users.length);
@@ -336,7 +336,7 @@ export default {
       this.charts.forEach((c) => c.destroy());
       this.charts = [];
 
-      // Line Chart (User Growth â†’ Orders over time)
+      // Line Chart (User Growth → Orders over time)
       this.charts.push(
         new Chart(this.$refs.lineChart, {
           type: "line",
@@ -559,4 +559,3 @@ export default {
   color: var(--text-primary);
 }
 </style>
-

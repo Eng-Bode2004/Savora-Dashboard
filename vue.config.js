@@ -1,4 +1,4 @@
-﻿const { defineConfig } = require("@vue/cli-service");
+const { defineConfig } = require("@vue/cli-service");
 module.exports = defineConfig({
   transpileDependencies: true,
   devServer: {
@@ -12,12 +12,11 @@ module.exports = defineConfig({
         changeOrigin: true,
       },
       "/api/v1/subcategories": {
-        target:
-          "https://jewarsubcategory-services-production.up.railway.app",
+        target: "https://jewarsubcategory-services-production.up.railway.app",
         changeOrigin: true,
       },
       "/api/v1/dishes": {
-        target: "https://savoradish-services-production.up.railway.app",
+        target: "https://jewar-services-production.up.railway.app",
         changeOrigin: true,
       },
       "/api/v1/az": {
@@ -35,7 +34,7 @@ module.exports = defineConfig({
       },
       "/api/v1/payment-provider": {
         target:
-          "https://savorapaymentprovider-services-production.up.railway.app",
+          "https://jewarpaymentprovider-services-production.up.railway.app",
         changeOrigin: true,
       },
       "/api/v2/shop-owner-profile": {
@@ -44,11 +43,11 @@ module.exports = defineConfig({
       },
       "/api/v2/driver-profile": {
         target:
-          "https://savoradriverprofile-services-production.up.railway.app",
+          "https://jewardriverprofile-services-production.up.railway.app",
         changeOrigin: true,
       },
       "/api/v1/address": {
-        target: "https://savoraaddress-services-production.up.railway.app",
+        target: "https://jewaraddress-services-production.up.railway.app",
         changeOrigin: true,
       },
       "/api/v1/preferred-dishes-chief": {
@@ -62,4 +61,3 @@ module.exports = defineConfig({
     },
   },
 });
-

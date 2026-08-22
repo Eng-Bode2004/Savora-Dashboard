@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="payment-verification">
     <div class="page-header">
       <div>
@@ -29,7 +29,7 @@
             <td>{{ o.customer_id?.slice(-8) }}</td>
             <td>
               <span v-for="(item, i) in o.items" :key="i"
-                >{{ item.qty }}Ã— {{ item.name }}<br
+                >{{ item.qty }}× {{ item.name }}<br
               /></span>
             </td>
             <td>EGP {{ o.total }}</td>
@@ -322,4 +322,3 @@ td {
   color: #9ca3af;
 }
 </style>
-

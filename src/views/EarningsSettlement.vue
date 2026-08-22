@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="earnings-settlement">
     <div class="page-header">
       <h2>Earnings Settlement</h2>
@@ -158,4 +158,3 @@ export default {
   font-size: 0.85rem;
 }
 </style>
-

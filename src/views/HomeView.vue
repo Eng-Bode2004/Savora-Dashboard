@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="dashboard">
     <!-- Page Header -->
     <div class="page-header">
@@ -125,7 +125,7 @@
           <div class="pcard-header">
             <h5>Zone Overview</h5>
             <router-link to="/availability" class="link-brand"
-              >Manage â†’</router-link
+              >Manage →</router-link
             >
           </div>
           <div class="pcard-body">
@@ -169,7 +169,7 @@
                   "
                 >
                   No zones yet.
-                  <router-link to="/availability">Add one â†’</router-link>
+                  <router-link to="/availability">Add one →</router-link>
                 </p>
               </div>
             </div>
@@ -181,7 +181,7 @@
           <div class="pcard-header">
             <h5>Categories</h5>
             <router-link to="/Categories" class="link-brand"
-              >Manage â†’</router-link
+              >Manage →</router-link
             >
           </div>
           <div class="pcard-body">
@@ -214,7 +214,7 @@
                   "
                 >
                   No categories.
-                  <router-link to="/Categories">Add one â†’</router-link>
+                  <router-link to="/Categories">Add one →</router-link>
                 </p>
               </div>
             </div>
@@ -226,7 +226,7 @@
           <div class="pcard-header">
             <h5>Pending Approvals</h5>
             <router-link to="/Activate" class="link-brand"
-              >View All â†’</router-link
+              >View All →</router-link
             >
           </div>
           <div class="pcard-body" style="padding-top: 12px">
@@ -257,7 +257,7 @@
           <div class="pcard-header">
             <h5>Analytics Overview</h5>
             <router-link to="/analytics" class="link-brand"
-              >View Full â†’</router-link
+              >View Full →</router-link
             >
           </div>
           <div class="pcard-body" style="padding-top: 12px">
@@ -320,15 +320,15 @@ export default {
       categoriesLoading: true,
       pendingCount: 2,
       analyticsSummary: {
-        orders: "â€”",
-        revenue: "â€”",
-        chiefs: "â€”",
-        users: "â€”",
+        orders: "—",
+        revenue: "—",
+        chiefs: "—",
+        users: "—",
       },
       stats: [
         {
           label: "Total Zones",
-          value: "â€”",
+          value: "—",
           icon: "bi bi-map-fill",
           iconBg: "rgba(200,120,42,0.12)",
           iconColor: "var(--brand)",
@@ -339,7 +339,7 @@ export default {
         },
         {
           label: "Categories",
-          value: "â€”",
+          value: "—",
           icon: "bi bi-tags-fill",
           iconBg: "rgba(37,99,235,0.10)",
           iconColor: "var(--info)",
@@ -350,7 +350,7 @@ export default {
         },
         {
           label: "Active Chiefs",
-          value: "â€”",
+          value: "—",
           icon: "bi bi-people-fill",
           iconBg: "rgba(22,163,74,0.10)",
           iconColor: "var(--success)",
@@ -797,4 +797,3 @@ export default {
   }
 }
 </style>
-

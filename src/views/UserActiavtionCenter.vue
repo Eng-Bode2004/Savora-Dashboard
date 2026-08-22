@@ -1,13 +1,13 @@
-﻿<template>
+<template>
   <div class="activate-page">
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• PAGE HEADER -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• PAGE HEADER -->
     <div class="page-header">
       <div class="page-header-left">
         <div class="page-eyebrow">User Management</div>
         <h1 class="page-title">User Verification Center</h1>
         <p class="page-subtitle">
-          Review registrations, verify chefs and delivery drivers, and manage
-          account status.
+          Review shop registrations and delivery drivers, verify documents (ID,
+          tax record, tax card), check service zones, and manage account status.
         </p>
       </div>
       <div class="header-stats">
@@ -48,7 +48,7 @@
       </div>
     </div>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• FILTER / SEARCH BAR -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• FILTER / SEARCH BAR -->
     <div class="pcard filter-card">
       <div class="pcard-body" style="padding: 16px 20px">
         <div class="filter-row">
@@ -96,7 +96,7 @@
       </div>
     </div>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• MAIN TABLE -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• MAIN TABLE -->
     <div class="pcard">
       <div class="pcard-body no-pad">
         <!-- Loading skeleton -->
@@ -189,11 +189,11 @@
                     <i
                       :class="
                         user.accountType === 'chef'
-                          ? 'bi bi-person-workspace'
+                          ? 'bi bi-shop'
                           : 'bi bi-truck'
                       "
                     ></i>
-                    {{ user.accountType === "chef" ? "Chef" : "Driver" }}
+                    {{ user.accountType === "chef" ? "Shop" : "Driver" }}
                   </span>
                 </td>
 
@@ -204,7 +204,7 @@
                       class="bi bi-geo-alt"
                       style="color: var(--text-muted); margin-right: 4px"
                     ></i>
-                    {{ user.region || "â€”" }}
+                    {{ user.region || "—" }}
                   </span>
                 </td>
 
@@ -245,7 +245,7 @@
                           class="action-dropdown"
                         >
                           <button
-                            v-if="user.status === 'pending'"
+                            v-if="user.status !== 'active'"
                             class="dropdown-item success"
                             @click="updateStatus(user.id, 'active')"
                           >
@@ -271,24 +271,6 @@
                             Suspend Account
                           </button>
 
-                          <button
-                            v-if="user.status === 'suspended'"
-                            class="dropdown-item info"
-                            @click="updateStatus(user.id, 'active')"
-                          >
-                            <i class="bi bi-arrow-clockwise"></i>
-                            Reactivate Account
-                          </button>
-
-                          <button
-                            v-if="user.status === 'rejected'"
-                            class="dropdown-item success"
-                            @click="updateStatus(user.id, 'active')"
-                          >
-                            <i class="bi bi-check-circle"></i>
-                            Approve Account
-                          </button>
-
                           <div class="dropdown-divider"></div>
 
                           <button
@@ -310,7 +292,7 @@
       </div>
     </div>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• DETAILS MODAL (SHARED) -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• DETAILS MODAL (SHARED) -->
     <teleport to="body">
       <transition name="modal-fade">
         <div
@@ -339,12 +321,12 @@
                       <i
                         :class="
                           selectedUser.accountType === 'chef'
-                            ? 'bi bi-person-workspace'
+                            ? 'bi bi-shop'
                             : 'bi bi-truck'
                         "
                       ></i>
                       {{
-                        selectedUser.accountType === "chef" ? "Chef" : "Driver"
+                        selectedUser.accountType === "chef" ? "Shop" : "Driver"
                       }}
                     </span>
                     <span
@@ -397,29 +379,83 @@
 
               <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CHEF-SPECIFIC â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
               <template v-if="selectedUser.accountType === 'chef'">
-                <!-- Chef Information -->
+                <!-- Shop Information -->
                 <div class="details-section">
                   <div class="section-title-row">
-                    <i class="bi bi-person-workspace section-icon"></i>
-                    <h6 class="section-heading">Chef Information</h6>
+                    <i class="bi bi-shop section-icon"></i>
+                    <h6 class="section-heading">Shop Information</h6>
                   </div>
                   <div class="info-grid">
                     <div class="info-item">
-                      <span class="info-label">Kitchen Name</span>
+                      <span class="info-label">Shop Name</span>
                       <span class="info-value">{{
-                        selectedUser.kitchen?.name
+                        selectedUser.shopName || selectedUser.name
                       }}</span>
                     </div>
                     <div class="info-item">
-                      <span class="info-label">Cuisine Type</span>
+                      <span class="info-label">Owner</span>
+                      <span class="info-value">{{ selectedUser.name }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="info-label">Phone</span>
                       <span class="info-value">{{
-                        selectedUser.kitchen?.cuisineType
+                        selectedUser.phone || "—"
                       }}</span>
                     </div>
-                    <div class="info-item info-full">
-                      <span class="info-label">Description</span>
+                    <div class="info-item">
+                      <span class="info-label">Category</span>
                       <span class="info-value">{{
-                        selectedUser.kitchen?.description
+                        selectedUser.categoryName || "—"
+                      }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="info-label">Subcategory</span>
+                      <span class="info-value">{{
+                        selectedUser.subcategoryName || "—"
+                      }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="info-label">Submitted</span>
+                      <span class="info-value">{{
+                        formatDate(selectedUser.submittedAt)
+                      }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Verification Steps -->
+                <div class="details-section">
+                  <div class="section-title-row">
+                    <i class="bi bi-list-check section-icon"></i>
+                    <h6 class="section-heading">Verification Steps</h6>
+                  </div>
+                  <p
+                    v-if="selectedUser.accountType === 'chef'"
+                    class="steps-hint"
+                  >
+                    <i class="bi bi-hand-index"></i> Tap the steps with wrong
+                    details, then click <strong>Request Changes</strong> so the
+                    shop owner resends them.
+                  </p>
+                  <div class="steps-grid">
+                    <div
+                      v-for="step in selectedUser.steps"
+                      :key="step.key"
+                      class="step-pill"
+                      :class="[
+                        'step-' + step.status,
+                        { selected: selectedStepKeys.includes(step.key) },
+                      ]"
+                      style="cursor: pointer"
+                      @click="
+                        selectedUser.accountType === 'chef' &&
+                          toggleStepSelection(step.key)
+                      "
+                    >
+                      <i :class="getStepIcon(step.status)"></i>
+                      <span class="step-name">{{ step.label }}</span>
+                      <span class="step-status">{{
+                        capitalize(step.status)
                       }}</span>
                     </div>
                   </div>
@@ -483,10 +519,7 @@
                     </p>
                     <p v-else>
                       Status:
-                      {{
-                        selectedUser._profile?.Products_Status ||
-                        "pending"
-                      }}
+                      {{ selectedUser._profile?.Products_Status || "pending" }}
                     </p>
                   </div>
                   <div v-else class="dishes-grid">
@@ -541,24 +574,22 @@
                   </div>
                 </div>
 
-                <!-- Health Certificate -->
+                <!-- Shop Cover -->
                 <div class="details-section">
                   <div class="section-title-row">
-                    <i class="bi bi-file-earmark-medical-fill section-icon"></i>
-                    <h6 class="section-heading">Health Certificate</h6>
+                    <i class="bi bi-images section-icon"></i>
+                    <h6 class="section-heading">Shop Cover</h6>
                   </div>
                   <div class="docs-grid">
-                    <div class="doc-card">
+                    <div class="doc-card doc-card-wide">
                       <div
                         class="doc-preview"
-                        @click="
-                          openImagePreview(selectedUser.healthCertificate)
-                        "
+                        @click="openImagePreview(selectedUser.shopCover)"
                       >
                         <img
-                          v-if="selectedUser.healthCertificate"
-                          :src="selectedUser.healthCertificate"
-                          alt="Health Certificate"
+                          v-if="selectedUser.shopCover"
+                          :src="selectedUser.shopCover"
+                          alt="Shop Cover"
                         />
                         <div v-else class="doc-placeholder">
                           <i class="bi bi-image"></i>
@@ -567,7 +598,7 @@
                           <i class="bi bi-zoom-in"></i>
                         </div>
                       </div>
-                      <span class="doc-label">Health Certificate</span>
+                      <span class="doc-label">Shop Cover</span>
                     </div>
                   </div>
                 </div>
@@ -578,23 +609,53 @@
                     <i class="bi bi-geo-alt-fill section-icon"></i>
                     <h6 class="section-heading">Address Information</h6>
                   </div>
-                  <div class="info-grid">
-                    <div class="info-item">
-                      <span class="info-label">Street</span>
-                      <span class="info-value">{{
-                        selectedUser.address?.street || "â€”"
-                      }}</span>
+
+                  <div v-if="selectedUser.addresses?.length" class="addr-list">
+                    <div
+                      v-for="(addr, i) in selectedUser.addresses"
+                      :key="addr._id || i"
+                      class="addr-card"
+                    >
+                      <div class="addr-main">
+                        <span class="addr-line1">
+                          <i class="bi bi-geo-alt"></i>
+                          {{ addr.street || "—"
+                          }}<template v-if="addr.city"
+                            >, {{ addr.city }}</template
+                          ><template v-if="addr.governorate"
+                            >, {{ addr.governorate }}</template
+                          >
+                        </span>
+                        <span class="addr-line2">
+                          {{ addr.country || "" }}
+                          <template v-if="addr.building_Number"
+                            >· Building {{ addr.building_Number }}</template
+                          >
+                          <template v-if="addr.floor">
+                            · Floor {{ addr.floor }}</template
+                          >
+                          <template v-if="addr.apartment">
+                            · Apt {{ addr.apartment }}</template
+                          >
+                        </span>
+                      </div>
+                      <span v-if="addr.zoneName" class="badge-pill zone-badge">
+                        <i class="bi bi-geo"></i>
+                        Zone: {{ addr.zoneName }}
+                        <small v-if="zoneFeeText(addr.zoneId)"
+                          >({{ zoneFeeText(addr.zoneId) }})</small
+                        >
+                      </span>
+                      <span v-else class="badge-pill badge-pending">
+                        <i class="bi bi-question-circle"></i> No zone
+                      </span>
                     </div>
-                    <div class="info-item">
-                      <span class="info-label">City</span>
+                  </div>
+                  <div v-else class="info-grid">
+                    <div class="info-item info-full">
+                      <span class="info-label">Shop Address (text)</span>
                       <span class="info-value">{{
-                        selectedUser.address?.city || "â€”"
-                      }}</span>
-                    </div>
-                    <div class="info-item">
-                      <span class="info-label">Country</span>
-                      <span class="info-value">{{
-                        selectedUser.address?.country || "â€”"
+                        selectedUser.shopAddressText || "—"
                       }}</span>
                     </div>
                   </div>
@@ -610,13 +671,13 @@
                     <div class="info-item">
                       <span class="info-label">Provider</span>
                       <span class="info-value">{{
-                        selectedUser.paymentMethod?.provider || "â€”"
+                        selectedUser.paymentMethod?.provider || "—"
                       }}</span>
                     </div>
                     <div class="info-item">
                       <span class="info-label">Details</span>
                       <span class="info-value">{{
-                        selectedUser.paymentMethod?.details || "â€”"
+                        selectedUser.paymentMethod?.details || "—"
                       }}</span>
                     </div>
                   </div>
@@ -712,7 +773,17 @@
               </button>
               <div class="footer-actions-right">
                 <button
-                  v-if="selectedUser.status === 'pending'"
+                  v-if="selectedStepKeys.length > 0"
+                  class="btn-action request-changes"
+                  @click="openStepRejectModal()"
+                >
+                  <i class="bi bi-arrow-counterclockwise"></i>
+                  Request Changes ({{ selectedStepKeys.length }} step{{
+                    selectedStepKeys.length > 1 ? "s" : ""
+                  }})
+                </button>
+                <button
+                  v-if="selectedUser.status !== 'active'"
                   class="btn-action approve"
                   @click="updateStatusFromModal('active')"
                 >
@@ -732,20 +803,6 @@
                 >
                   <i class="bi bi-pause-fill"></i> Suspend Account
                 </button>
-                <button
-                  v-if="selectedUser.status === 'suspended'"
-                  class="btn-action reactivate"
-                  @click="updateStatusFromModal('active')"
-                >
-                  <i class="bi bi-arrow-counterclockwise"></i> Reactivate
-                </button>
-                <button
-                  v-if="selectedUser.status === 'rejected'"
-                  class="btn-action approve"
-                  @click="updateStatusFromModal('active')"
-                >
-                  <i class="bi bi-check-lg"></i> Approve Account
-                </button>
               </div>
             </div>
           </div>
@@ -753,7 +810,7 @@
       </transition>
     </teleport>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• IMAGE PREVIEW LIGHTBOX -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• IMAGE PREVIEW LIGHTBOX -->
     <teleport to="body">
       <transition name="modal-fade">
         <div
@@ -775,7 +832,7 @@
       </transition>
     </teleport>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• REJECT REASON MODAL -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• REJECT REASON MODAL -->
     <teleport to="body">
       <transition name="modal-fade">
         <div
@@ -890,7 +947,135 @@
       </transition>
     </teleport>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• DELETE CONFIRM -->
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• REQUEST CHANGES (STEPS) MODAL -->
+    <teleport to="body">
+      <transition name="modal-fade">
+        <div
+          v-if="showStepRejectModal"
+          class="details-backdrop"
+          @click.self="showStepRejectModal = false"
+        >
+          <div class="reject-modal">
+            <div
+              class="details-header"
+              style="
+                border-bottom: 1px solid var(--border);
+                padding-bottom: 16px;
+              "
+            >
+              <div class="details-header-left">
+                <div
+                  class="confirm-icon icon-warn"
+                  style="
+                    width: 44px;
+                    height: 44px;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 1.2rem;
+                  "
+                >
+                  <i class="bi bi-arrow-counterclockwise"></i>
+                </div>
+                <div>
+                  <h5
+                    style="
+                      margin: 0;
+                      font-family: var(--font-display);
+                      font-size: 1.1rem;
+                      color: var(--text-primary);
+                    "
+                  >
+                    Request Changes
+                  </h5>
+                  <p
+                    style="
+                      margin: 0;
+                      font-size: 0.8rem;
+                      color: var(--text-muted);
+                    "
+                  >
+                    {{ selectedUser?.name }}
+                  </p>
+                </div>
+              </div>
+              <button
+                class="modal-close-btn"
+                @click="showStepRejectModal = false"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <div style="padding: 20px 24px">
+              <p
+                style="
+                  font-size: 0.875rem;
+                  color: var(--text-secondary);
+                  margin-bottom: 14px;
+                "
+              >
+                The shop owner will be asked to resend these steps:
+              </p>
+              <div class="steps-grid" style="margin-bottom: 16px">
+                <span
+                  v-for="key in selectedStepKeys"
+                  :key="key"
+                  class="step-pill step-rejected"
+                >
+                  <i class="bi bi-arrow-repeat"></i>
+                  <span class="step-name">{{ _stepLabel(key) }}</span>
+                </span>
+              </div>
+              <div class="field-group">
+                <label class="field-label"
+                  >What is wrong?
+                  <span style="color: var(--danger)">*</span></label
+                >
+                <textarea
+                  class="field-input field-textarea"
+                  v-model="stepRejectionNote"
+                  :class="{
+                    'is-invalid':
+                      stepRejectSubmitted && !stepRejectionNote.trim(),
+                  }"
+                  rows="4"
+                  placeholder="e.g. National ID photo is blurry, please retake it..."
+                ></textarea>
+                <div
+                  v-if="stepRejectSubmitted && !stepRejectionNote.trim()"
+                  class="invalid-msg"
+                >
+                  Please describe what needs to be fixed.
+                </div>
+              </div>
+            </div>
+            <div
+              style="
+                padding: 16px 24px 20px;
+                border-top: 1px solid var(--border);
+                display: flex;
+                gap: 10px;
+                justify-content: flex-end;
+              "
+            >
+              <button class="btn-ghost" @click="showStepRejectModal = false">
+                Cancel
+              </button>
+              <button
+                class="btn-action request-changes"
+                style="padding: 9px 20px"
+                @click="submitStepRejection"
+              >
+                <i class="bi bi-send"></i> Send Request
+              </button>
+            </div>
+          </div>
+        </div>
+      </transition>
+    </teleport>
+
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• DELETE CONFIRM -->
     <ConfirmDialog
       :visible="showDeleteConfirm"
       title="Delete Account"
@@ -911,7 +1096,7 @@ import axios from "axios";
 import store from "@/store";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 
-/* â”€â”€ Placeholder images for mock data â”€â”€ */
+/* --- --- */
 const DOC_IMG = "https://placehold.co/400x260/eae6df/a39d97?text=Document";
 
 export default {
@@ -920,32 +1105,40 @@ export default {
 
   data() {
     return {
-      /* â”€â”€ UI state â”€â”€ */
+      /* --- --- */
       searchQuery: "",
       filterStatus: "all",
       filterType: "all",
       loading: false,
 
-      /* â”€â”€ Details modal â”€â”€ */
+      /* --- --- */
       showDetailsModal: false,
       selectedUser: null,
       previewImageUrl: null,
       activeMenu: null,
-      /* â”€â”€ Reject modal â”€â”€ */
+      /* --- --- */
       showRejectModal: false,
       userToReject: null,
       rejectionReason: "",
       rejectSubmitted: false,
       rejectFromModal: false,
 
-      /* â”€â”€ Delete confirm â”€â”€ */
+      /* --- step-level change requests --- */
+      selectedStepKeys: [],
+      showStepRejectModal: false,
+      stepRejectionNote: "",
+      stepRejectSubmitted: false,
+
+      /* --- --- */
       showDeleteConfirm: false,
       userToDelete: null,
 
-      /* â”€â”€ Document definitions â”€â”€ */
+      /* --- --- */
       chefDocuments: [
         { key: "nationalIdFront", label: "National ID Front" },
         { key: "nationalIdBack", label: "National ID Back" },
+        { key: "taxRecord", label: "Tax Record" },
+        { key: "taxCard", label: "Tax Card" },
       ],
       driverDocuments: [
         { key: "nationalIdFront", label: "National ID Front" },
@@ -955,11 +1148,16 @@ export default {
         { key: "vehiclePhoto", label: "Vehicle Photo" },
       ],
 
-      /* â”€â”€ API endpoint for chef verification â”€â”€ */
+      /* --- */
+      zoneMap: {},
+      categoryMap: {},
+      subcategoryMap: {},
+
+      /* --- --- */
       chefApi: "/api/v2/shop-owner-profile/",
       driverApi: "/api/v2/driver-profile/",
 
-      /* â”€â”€ Mock dataset â”€â”€ */
+      /* --- --- */
       users: [],
     };
   },
@@ -971,6 +1169,13 @@ export default {
 
   beforeUnmount() {
     document.removeEventListener("click", this.closeActionMenu);
+  },
+
+  watch: {
+    // keep names in sync if maps loaded after mapping
+    zoneMap() {
+      this.users.forEach((u) => this._applyZoneNames(u));
+    },
   },
 
   computed: {
@@ -1024,8 +1229,8 @@ export default {
         },
         {
           value: "chef",
-          label: "Chefs",
-          icon: "bi bi-person-workspace",
+          label: "Shops",
+          icon: "bi bi-shop",
           count: this.chefCount,
         },
         {
@@ -1047,7 +1252,7 @@ export default {
       this.activeMenu = null;
     },
 
-    /* â•â•â•â•â•â• HELPERS â•â•â•â•â•â• */
+    /* --- --- */
     _statusMap(status) {
       const map = {
         pending_review: "pending",
@@ -1056,6 +1261,20 @@ export default {
         not_submitted: "pending",
       };
       return map[status] || "pending";
+    },
+
+    _stepLabel(key) {
+      const labels = {
+        Address_Status: "Address",
+        Shop_Info_Status: "Shop Info",
+        National_ID_Status: "National ID",
+        Tax_Record_Status: "Tax Record",
+        Tax_Card_Status: "Tax Card",
+        Payment_Method_Status: "Payout Method",
+        Products_Status: "Products",
+        Commercial_Register_Status: "Commercial Register",
+      };
+      return labels[key] || key;
     },
 
     _mapChefProfile(p) {
@@ -1068,6 +1287,14 @@ export default {
         image: null,
         _dishId: pref.dish_id,
       }));
+      const stepKeys = [
+        "Address_Status",
+        "Shop_Info_Status",
+        "National_ID_Status",
+        "Tax_Record_Status",
+        "Tax_Card_Status",
+        "Payment_Method_Status",
+      ];
       return {
         id: p._id || p.id,
         name: p.name || "Unknown",
@@ -1075,24 +1302,28 @@ export default {
         phone: p.phone || "",
         accountType: "chef",
         status: this._statusMap(p.Verification_Status),
+        verificationStatus: p.Verification_Status || "not_submitted",
+        rejectionReason: p.Rejection_Reason || "",
         region: "",
         submittedAt: p.createdAt ? p.createdAt.split("T")[0] : "",
-        kitchen: { name: p.name || "", cuisineType: "", description: "" },
+        shopName: p.shop_name || p.name || "",
+        shopCover: p.shop_cover || null,
+        shopAddressText: p.shop_address || "",
+        categoryName: this.categoryMap[p.Category_id] || "",
+        subcategoryName: this.subcategoryMap[p.Subcategory_id] || "",
+        steps: stepKeys.map((k) => ({
+          key: k,
+          label: this._stepLabel(k),
+          status: p[k] || "pending",
+        })),
         documents: {
-          nationalIdFront: p.National_ID_Front || DOC_IMG,
-          nationalIdBack: p.National_ID_Back || DOC_IMG,
+          nationalIdFront: p.National_ID_Front || null,
+          nationalIdBack: p.National_ID_Back || null,
+          taxRecord: p.Tax_Record || null,
+          taxCard: p.Tax_Card || null,
         },
-        healthCertificate: p.Commercial_Register || null,
         paymentMethod: p.Payment_Method || null,
-        address: p.address
-          ? {
-              street: p.address.street || "",
-              governorate: p.address.governorate || "",
-              city: p.address.city || "",
-              country: p.address.country || "",
-              label: p.address.label || "",
-            }
-          : null,
+        addresses: [],
         dishes: dishItems,
         preferredDishes: p.preferredDishes || [],
         _profile: p,
@@ -1125,9 +1356,11 @@ export default {
       };
     },
 
-    /* â•â•â•â•â•â• DATA â•â•â•â•â•â• */
+    /* --- --- */
     async fetchUsers() {
       this.loading = true;
+
+      await this._loadShopMeta();
 
       try {
         const [chefRes, driverRes] = await Promise.all([
@@ -1139,6 +1372,9 @@ export default {
           this._mapDriverProfile
         );
         this.users = [...chefs, ...drivers];
+
+        // resolve addresses + zone names for shops in the background
+        chefs.forEach((u) => this._resolveChefExtras(u));
       } catch {
         this.users = [];
       }
@@ -1146,7 +1382,113 @@ export default {
       this.loading = false;
     },
 
-    /* â•â•â•â•â•â• STATUS MANAGEMENT â•â•â•â•â•â• */
+    /* --- */
+    async _loadShopMeta() {
+      const pickList = (d) =>
+        d?.response || d?.zones || d?.categories || d?.subcategories || [];
+
+      try {
+        const [zRes, cRes, sRes] = await Promise.all([
+          axios.get("/api/v1/az").catch(() => ({ data: {} })),
+          axios.get("/api/v1/categories").catch(() => ({ data: {} })),
+          axios.get("/api/v1/subcategories").catch(() => ({ data: {} })),
+        ]);
+
+        const zMap = {};
+        pickList(zRes.data).forEach((z) => {
+          zMap[z._id] = z;
+        });
+        this.zoneMap = zMap;
+
+        const cMap = {};
+        pickList(cRes.data).forEach((c) => {
+          const name =
+            c.english_name ||
+            c.en_name ||
+            c.name ||
+            (c.names && (c.names.en || c.names.english)) ||
+            "";
+          cMap[c._id] = name;
+        });
+        this.categoryMap = cMap;
+
+        const sMap = {};
+        pickList(sRes.data).forEach((s) => {
+          const name =
+            s.english_name ||
+            s.en_name ||
+            s.name ||
+            (s.names && (s.names.en || s.names.english)) ||
+            "";
+          sMap[s._id] = name;
+        });
+        this.subcategoryMap = sMap;
+
+        // fill names for users already mapped
+        this.users.forEach((u) => {
+          if (u.accountType === "chef" && u._profile) {
+            u.categoryName =
+              this.categoryMap[u._profile.Category_id] || u.categoryName;
+            u.subcategoryName =
+              this.subcategoryMap[u._profile.Subcategory_id] ||
+              u.subcategoryName;
+          }
+        });
+      } catch {
+        /* meta is best-effort */
+      }
+    },
+
+    /* --- */
+    _zoneById(zoneId) {
+      return this.zoneMap[zoneId] || null;
+    },
+
+    zoneFeeText(zoneId) {
+      const z = this._zoneById(zoneId);
+      if (!z) return "";
+      return `fees ${z.delivery_lowest_fee_base ?? "?"}–${
+        z.delivery_highest_fee_base ?? "?"
+      } EGP`;
+    },
+
+    _applyZoneNames(user) {
+      if (user.accountType !== "chef") return;
+      let primaryZoneName = "";
+      (user.addresses || []).forEach((a) => {
+        const z = this._zoneById(a.zone_id);
+        a.zoneId = a.zone_id;
+        a.zoneName = z ? z.name : "";
+        if (!primaryZoneName && z) primaryZoneName = z.name;
+      });
+      if (primaryZoneName) user.region = primaryZoneName;
+    },
+
+    /* --- */
+    async _resolveChefExtras(user) {
+      try {
+        const res = await axios.get("/api/v1/address/", {
+          params: { Profile_id: user.id },
+        });
+        user.addresses = res.data?.addresses || [];
+        this._applyZoneNames(user);
+      } catch {
+        user.addresses = [];
+      }
+    },
+
+    getStepIcon(status) {
+      return (
+        {
+          verified: "bi bi-check-circle-fill",
+          pending: "bi bi-hourglass-split",
+          in_progress: "bi bi-arrow-repeat",
+          rejected: "bi bi-x-circle-fill",
+        }[status] || "bi bi-hourglass-split"
+      );
+    },
+
+    /* --- --- */
     async updateStatus(id, newStatus) {
       const user = this.users.find((u) => u.id === id);
       if (!user) return;
@@ -1213,7 +1555,52 @@ export default {
       // Keep modal open so admin can see updated badge
     },
 
-    /* â•â•â•â•â•â• REJECT FLOW â•â•â•â•â•â• */
+    /* --- step-level change requests --- */
+    toggleStepSelection(key) {
+      if (this.selectedStepKeys.includes(key)) {
+        this.selectedStepKeys = this.selectedStepKeys.filter((k) => k !== key);
+      } else {
+        this.selectedStepKeys = [...this.selectedStepKeys, key];
+      }
+    },
+    openStepRejectModal() {
+      this.stepRejectionNote = "";
+      this.stepRejectSubmitted = false;
+      this.showStepRejectModal = true;
+    },
+    async submitStepRejection() {
+      this.stepRejectSubmitted = true;
+      const user = this.selectedUser;
+      if (!user || !this.selectedStepKeys.length) return;
+      if (!this.stepRejectionNote.trim()) return;
+      try {
+        await axios.patch(`${this.chefApi}${user.id}/reject-steps`, {
+          steps: this.selectedStepKeys,
+          reason: this.stepRejectionNote.trim(),
+        });
+        user.steps.forEach((s) => {
+          if (this.selectedStepKeys.includes(s.key)) s.status = "rejected";
+        });
+        user.status = "rejected";
+        user.verificationStatus = "rejected";
+        user.rejectionReason = this.stepRejectionNote.trim();
+        store.showToast({
+          type: "success",
+          title: "Changes Requested",
+          message: `${user.name} must resend ${this.selectedStepKeys.length} step(s).`,
+        });
+      } catch {
+        store.showToast({
+          type: "error",
+          title: "Request Failed",
+          message: "Could not send the change request. Please try again.",
+        });
+      }
+      this.showStepRejectModal = false;
+      this.selectedStepKeys = [];
+    },
+
+    /* --- --- */
     openRejectDialog(user) {
       this.userToReject = user;
       this.rejectionReason = "";
@@ -1240,7 +1627,7 @@ export default {
       await this.updateStatus(user.id, "rejected");
     },
 
-    /* â•â•â•â•â•â• DELETE â•â•â•â•â•â• */
+    /* --- --- */
     confirmDeleteUser(user) {
       this.userToDelete = user;
       this.showDeleteConfirm = true;
@@ -1272,13 +1659,18 @@ export default {
       }
     },
 
-    /* â•â•â•â•â•â• DETAILS MODAL â•â•â•â•â•â• */
+    /* --- --- */
     openDetails(user) {
       this.selectedUser = user;
+      this.selectedStepKeys = [];
       this.showDetailsModal = true;
       // resolve dish names if we have dish IDs from enriched profile
       if (user.accountType === "chef" && user.preferredDishes?.length > 0) {
         this._resolveDishNames(user);
+      }
+      // make sure address + zone data is present
+      if (user.accountType === "chef" && !(user.addresses || []).length) {
+        this._resolveChefExtras(user);
       }
     },
 
@@ -1316,7 +1708,7 @@ export default {
       }
     },
 
-    /* â•â•â•â•â•â• DISHES â•â•â•â•â•â• */
+    /* --- --- */
     updateDishStatus(dish, status) {
       dish.status = status;
       store.showToast({
@@ -1326,12 +1718,12 @@ export default {
       });
     },
 
-    /* â•â•â•â•â•â• IMAGE PREVIEW â•â•â•â•â•â• */
+    /* --- --- */
     openImagePreview(url) {
       if (url) this.previewImageUrl = url;
     },
 
-    /* â•â•â•â•â•â• HELPERS â•â•â•â•â•â• */
+    /* --- --- */
     getInitials(name) {
       return name
         .split(" ")
@@ -1388,12 +1780,12 @@ function capitalize(s) {
 </script>
 
 <style scoped>
-/* â•â• Page â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* --- --- */
 .activate-page {
   max-width: 1200px;
 }
 
-/* â•â• Header stats â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* --- --- */
 .header-stats {
   display: flex;
   align-items: center;
@@ -1433,7 +1825,7 @@ function capitalize(s) {
   }
 }
 
-/* â•â• Filter bar â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* --- --- */
 .filter-card {
   margin-bottom: 16px;
 }
@@ -1497,7 +1889,7 @@ function capitalize(s) {
   color: var(--text-muted);
 }
 
-/* â•â• Account type badges â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* --- --- */
 .badge-type-chef {
   background: #f6f1e4;
   color: var(--brand);
@@ -1507,13 +1899,13 @@ function capitalize(s) {
   color: var(--info);
 }
 
-/* â•â• Rejected badge â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* --- --- */
 .badge-rejected {
   background: var(--danger-bg);
   color: var(--danger);
 }
 
-/* â•â• Table cells â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* --- --- */
 .profile-cell {
   display: flex;
   align-items: center;
@@ -1546,7 +1938,7 @@ function capitalize(s) {
   color: var(--text-secondary);
 }
 
-/* â•â• Action buttons â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* --- --- */
 .action-cell {
   display: flex;
   justify-content: flex-end;
@@ -1722,7 +2114,7 @@ function capitalize(s) {
   border-color: var(--danger);
 }
 
-/* â•â• Details Modal â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* --- --- */
 .details-backdrop {
   position: fixed;
   inset: 0;
@@ -2040,7 +2432,7 @@ function capitalize(s) {
   flex-wrap: wrap;
 }
 
-/* â•â• Reject Modal â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* --- --- */
 .reject-modal {
   background: var(--bg-card);
   border: 1.5px solid var(--border);
@@ -2072,7 +2464,7 @@ function capitalize(s) {
   color: var(--danger);
 }
 
-/* â•â• Lightbox â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* --- --- */
 .lightbox-backdrop {
   position: fixed;
   inset: 0;
@@ -2118,7 +2510,7 @@ function capitalize(s) {
   color: #fff;
 }
 
-/* â•â• Confirm icon (used inline) â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* --- --- */
 .confirm-icon {
   flex-shrink: 0;
 }
@@ -2127,12 +2519,12 @@ function capitalize(s) {
   color: var(--danger);
 }
 
-/* â•â• Row animation â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* --- --- */
 .chief-row {
   transition: background 0.15s;
 }
 
-/* â•â• Modal transitions â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* --- --- */
 .modal-fade-enter-active {
   transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -2152,7 +2544,139 @@ function capitalize(s) {
   transform: scale(0.97);
 }
 
-/* â•â• Responsive â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* Verification steps checklist */
+.steps-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 99px;
+  border: 1.5px solid var(--border);
+  font-size: 0.78rem;
+  background: var(--bg);
+}
+.step-pill i {
+  font-size: 0.85rem;
+}
+.step-name {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.step-status {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-size: 0.66rem;
+}
+.step-verified {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+.step-verified .step-status,
+.step-verified i {
+  color: var(--success);
+}
+.step-pending {
+  opacity: 0.85;
+}
+.step-pending .step-status,
+.step-pending i {
+  color: var(--text-muted);
+}
+.step-in_progress .step-status,
+.step-in_progress i {
+  color: var(--warning);
+}
+.step-rejected {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.step-rejected .step-status,
+.step-rejected i {
+  color: var(--danger);
+}
+.step-pill.selected {
+  outline: 2px dashed var(--warning);
+  outline-offset: 2px;
+  transform: translateY(-1px);
+}
+.step-pill:hover {
+  border-color: var(--warning);
+}
+
+/* Step change-request hint + button */
+.steps-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-action.request-changes {
+  background: var(--warning-bg, #fff7e6);
+  color: var(--warning, #b45309);
+  border: 1.5px solid var(--warning, #b45309);
+}
+.btn-action.request-changes:hover {
+  filter: brightness(0.96);
+}
+
+/* Address cards */
+.addr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.addr-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.addr-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.addr-line1 {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.addr-line1 i {
+  color: var(--brand);
+  margin-right: 4px;
+}
+.addr-line2 {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.zone-badge {
+  background: var(--brand-pale, rgba(59, 130, 246, 0.12));
+  color: var(--brand);
+  white-space: nowrap;
+}
+.zone-badge small {
+  font-weight: 600;
+  margin-left: 4px;
+}
+.doc-card-wide {
+  min-width: 240px;
+}
+
+/* --- --- */
 @media (max-width: 768px) {
   .info-grid {
     grid-template-columns: 1fr;
@@ -2172,4 +2696,3 @@ function capitalize(s) {
   }
 }
 </style>
-
