@@ -775,7 +775,7 @@
                 <button
                   v-if="selectedStepKeys.length > 0"
                   class="btn-action request-changes"
-                  @click="openStepRejectModal()"
+                  @click="openRejectDialogFromModal()"
                 >
                   <i class="bi bi-arrow-counterclockwise"></i>
                   Request Changes ({{ selectedStepKeys.length }} step{{
@@ -832,7 +832,7 @@
       </transition>
     </teleport>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• REJECT REASON MODAL -->
+    <!-- ••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• REJECT / REQUEST CHANGES MODAL (UNIFIED) -->
     <teleport to="body">
       <transition name="modal-fade">
         <div
@@ -861,7 +861,13 @@
                     font-size: 1.2rem;
                   "
                 >
-                  <i class="bi bi-x-circle-fill"></i>
+                  <i
+                    :class="
+                      rejectStepKeys.length
+                        ? 'bi bi-arrow-counterclockwise'
+                        : 'bi bi-x-circle-fill'
+                    "
+                  ></i>
                 </div>
                 <div>
                   <h5
@@ -872,7 +878,11 @@
                       color: var(--text-primary);
                     "
                   >
-                    Reject Account
+                    {{
+                      rejectStepKeys.length
+                        ? "Request Changes"
+                        : "Reject Account"
+                    }}
                   </h5>
                   <p
                     style="
@@ -890,6 +900,49 @@
               </button>
             </div>
             <div style="padding: 20px 24px">
+              <!-- Step selection (chef only) -->
+              <template
+                v-if="
+                  userToReject?.accountType === 'chef' &&
+                  userToReject?.steps?.length
+                "
+              >
+                <p
+                  style="
+                    font-size: 0.875rem;
+                    color: var(--text-secondary);
+                    margin-bottom: 10px;
+                  "
+                >
+                  Select the steps the shop owner needs to redo (optional):
+                </p>
+                <div class="steps-grid" style="margin-bottom: 18px">
+                  <div
+                    v-for="step in userToReject.steps"
+                    :key="step.key"
+                    class="step-pill"
+                    :class="[
+                      'step-' + step.status,
+                      { selected: rejectStepKeys.includes(step.key) },
+                    ]"
+                    style="cursor: pointer"
+                    @click="toggleRejectStep(step.key)"
+                  >
+                    <i
+                      :class="
+                        rejectStepKeys.includes(step.key)
+                          ? 'bi bi-check-circle-fill'
+                          : getStepIcon(step.status)
+                      "
+                    ></i>
+                    <span class="step-name">{{ step.label }}</span>
+                    <span class="step-status">{{
+                      capitalize(step.status)
+                    }}</span>
+                  </div>
+                </div>
+              </template>
+
               <p
                 style="
                   font-size: 0.875rem;
@@ -897,12 +950,19 @@
                   margin-bottom: 14px;
                 "
               >
-                Please provide a rejection reason. This will be recorded and may
-                be communicated to the user.
+                {{
+                  rejectStepKeys.length
+                    ? "The shop owner will be asked to resend selected steps. Please describe what needs to be fixed."
+                    : "Please provide a rejection reason. This will be recorded and may be communicated to the user."
+                }}
               </p>
               <div class="field-group">
                 <label class="field-label"
-                  >Rejection Reason
+                  >{{
+                    rejectStepKeys.length
+                      ? "What is wrong?"
+                      : "Rejection Reason"
+                  }}
                   <span style="color: var(--danger)">*</span></label
                 >
                 <textarea
@@ -912,13 +972,21 @@
                     'is-invalid': rejectSubmitted && !rejectionReason.trim(),
                   }"
                   rows="4"
-                  placeholder="e.g. Incomplete documents, invalid ID, blurry photo..."
+                  :placeholder="
+                    rejectStepKeys.length
+                      ? 'e.g. National ID photo is blurry, please retake it...'
+                      : 'e.g. Incomplete documents, invalid ID, blurry photo...'
+                  "
                 ></textarea>
                 <div
                   v-if="rejectSubmitted && !rejectionReason.trim()"
                   class="invalid-msg"
                 >
-                  Rejection reason is required.
+                  {{
+                    rejectStepKeys.length
+                      ? "Please describe what needs to be fixed."
+                      : "Rejection reason is required."
+                  }}
                 </div>
               </div>
             </div>
@@ -935,139 +1003,19 @@
                 Cancel
               </button>
               <button
-                class="btn-action reject"
+                :class="[
+                  'btn-action',
+                  rejectStepKeys.length ? 'request-changes' : 'reject',
+                ]"
                 style="padding: 9px 20px"
                 @click="executeReject"
               >
-                <i class="bi bi-x-lg"></i> Confirm Rejection
-              </button>
-            </div>
-          </div>
-        </div>
-      </transition>
-    </teleport>
-
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• REQUEST CHANGES (STEPS) MODAL -->
-    <teleport to="body">
-      <transition name="modal-fade">
-        <div
-          v-if="showStepRejectModal"
-          class="details-backdrop"
-          @click.self="showStepRejectModal = false"
-        >
-          <div class="reject-modal">
-            <div
-              class="details-header"
-              style="
-                border-bottom: 1px solid var(--border);
-                padding-bottom: 16px;
-              "
-            >
-              <div class="details-header-left">
-                <div
-                  class="confirm-icon icon-warn"
-                  style="
-                    width: 44px;
-                    height: 44px;
-                    border-radius: 50%;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 1.2rem;
-                  "
-                >
-                  <i class="bi bi-arrow-counterclockwise"></i>
-                </div>
-                <div>
-                  <h5
-                    style="
-                      margin: 0;
-                      font-family: var(--font-display);
-                      font-size: 1.1rem;
-                      color: var(--text-primary);
-                    "
-                  >
-                    Request Changes
-                  </h5>
-                  <p
-                    style="
-                      margin: 0;
-                      font-size: 0.8rem;
-                      color: var(--text-muted);
-                    "
-                  >
-                    {{ selectedUser?.name }}
-                  </p>
-                </div>
-              </div>
-              <button
-                class="modal-close-btn"
-                @click="showStepRejectModal = false"
-              >
-                <i class="bi bi-x-lg"></i>
-              </button>
-            </div>
-            <div style="padding: 20px 24px">
-              <p
-                style="
-                  font-size: 0.875rem;
-                  color: var(--text-secondary);
-                  margin-bottom: 14px;
-                "
-              >
-                The shop owner will be asked to resend these steps:
-              </p>
-              <div class="steps-grid" style="margin-bottom: 16px">
-                <span
-                  v-for="key in selectedStepKeys"
-                  :key="key"
-                  class="step-pill step-rejected"
-                >
-                  <i class="bi bi-arrow-repeat"></i>
-                  <span class="step-name">{{ _stepLabel(key) }}</span>
-                </span>
-              </div>
-              <div class="field-group">
-                <label class="field-label"
-                  >What is wrong?
-                  <span style="color: var(--danger)">*</span></label
-                >
-                <textarea
-                  class="field-input field-textarea"
-                  v-model="stepRejectionNote"
-                  :class="{
-                    'is-invalid':
-                      stepRejectSubmitted && !stepRejectionNote.trim(),
-                  }"
-                  rows="4"
-                  placeholder="e.g. National ID photo is blurry, please retake it..."
-                ></textarea>
-                <div
-                  v-if="stepRejectSubmitted && !stepRejectionNote.trim()"
-                  class="invalid-msg"
-                >
-                  Please describe what needs to be fixed.
-                </div>
-              </div>
-            </div>
-            <div
-              style="
-                padding: 16px 24px 20px;
-                border-top: 1px solid var(--border);
-                display: flex;
-                gap: 10px;
-                justify-content: flex-end;
-              "
-            >
-              <button class="btn-ghost" @click="showStepRejectModal = false">
-                Cancel
-              </button>
-              <button
-                class="btn-action request-changes"
-                style="padding: 9px 20px"
-                @click="submitStepRejection"
-              >
-                <i class="bi bi-send"></i> Send Request
+                <i
+                  :class="rejectStepKeys.length ? 'bi bi-send' : 'bi bi-x-lg'"
+                ></i>
+                {{
+                  rejectStepKeys.length ? "Send Request" : "Confirm Rejection"
+                }}
               </button>
             </div>
           </div>
@@ -1122,12 +1070,10 @@ export default {
       rejectionReason: "",
       rejectSubmitted: false,
       rejectFromModal: false,
+      rejectStepKeys: [],
 
-      /* --- step-level change requests --- */
+      /* --- step-level change requests (detail modal) --- */
       selectedStepKeys: [],
-      showStepRejectModal: false,
-      stepRejectionNote: "",
-      stepRejectSubmitted: false,
 
       /* --- --- */
       showDeleteConfirm: false,
@@ -1563,49 +1509,14 @@ export default {
         this.selectedStepKeys = [...this.selectedStepKeys, key];
       }
     },
-    openStepRejectModal() {
-      this.stepRejectionNote = "";
-      this.stepRejectSubmitted = false;
-      this.showStepRejectModal = true;
-    },
-    async submitStepRejection() {
-      this.stepRejectSubmitted = true;
-      const user = this.selectedUser;
-      if (!user || !this.selectedStepKeys.length) return;
-      if (!this.stepRejectionNote.trim()) return;
-      try {
-        await axios.patch(`${this.chefApi}${user.id}/reject-steps`, {
-          steps: this.selectedStepKeys,
-          reason: this.stepRejectionNote.trim(),
-        });
-        user.steps.forEach((s) => {
-          if (this.selectedStepKeys.includes(s.key)) s.status = "rejected";
-        });
-        user.status = "rejected";
-        user.verificationStatus = "rejected";
-        user.rejectionReason = this.stepRejectionNote.trim();
-        store.showToast({
-          type: "success",
-          title: "Changes Requested",
-          message: `${user.name} must resend ${this.selectedStepKeys.length} step(s).`,
-        });
-      } catch {
-        store.showToast({
-          type: "error",
-          title: "Request Failed",
-          message: "Could not send the change request. Please try again.",
-        });
-      }
-      this.showStepRejectModal = false;
-      this.selectedStepKeys = [];
-    },
 
-    /* --- --- */
+    /* --- unified reject modal --- */
     openRejectDialog(user) {
       this.userToReject = user;
       this.rejectionReason = "";
       this.rejectSubmitted = false;
       this.rejectFromModal = false;
+      this.rejectStepKeys = [];
       this.showRejectModal = true;
     },
     openRejectDialogFromModal() {
@@ -1613,7 +1524,15 @@ export default {
       this.rejectionReason = "";
       this.rejectSubmitted = false;
       this.rejectFromModal = true;
+      this.rejectStepKeys = [...this.selectedStepKeys];
       this.showRejectModal = true;
+    },
+    toggleRejectStep(key) {
+      if (this.rejectStepKeys.includes(key)) {
+        this.rejectStepKeys = this.rejectStepKeys.filter((k) => k !== key);
+      } else {
+        this.rejectStepKeys = [...this.rejectStepKeys, key];
+      }
     },
     async executeReject() {
       this.rejectSubmitted = true;
@@ -1622,9 +1541,36 @@ export default {
       const user = this.userToReject;
       this.showRejectModal = false;
 
-      // store reason so updateStatus passes it to the API
-      user._rejectionReason = this.rejectionReason.trim();
-      await this.updateStatus(user.id, "rejected");
+      try {
+        if (user.accountType === "chef" && this.rejectStepKeys.length > 0) {
+          /* step-level rejection via /reject-steps */
+          await axios.patch(`${this.chefApi}${user.id}/reject-steps`, {
+            steps: this.rejectStepKeys,
+            reason: this.rejectionReason.trim(),
+          });
+          user.steps.forEach((s) => {
+            if (this.rejectStepKeys.includes(s.key)) s.status = "rejected";
+          });
+          store.showToast({
+            type: "success",
+            title: "Changes Requested",
+            message: `${user.name} must resend ${this.rejectStepKeys.length} step(s).`,
+          });
+        } else {
+          /* full rejection — any account type */
+          user._rejectionReason = this.rejectionReason.trim();
+          await this.updateStatus(user.id, "rejected");
+        }
+      } catch {
+        store.showToast({
+          type: "error",
+          title: "Request Failed",
+          message: "Could not send the rejection. Please try again.",
+        });
+      }
+      user.status = "rejected";
+      user.verificationStatus = "rejected";
+      this.rejectStepKeys = [];
     },
 
     /* --- --- */
@@ -1635,20 +1581,26 @@ export default {
     async executeDeleteUser() {
       this.showDeleteConfirm = false;
       if (!this.userToDelete) return;
-      const { name, id, accountType } = this.userToDelete;
+      const { name, accountType } = this.userToDelete;
+      const authId = this.userToDelete._profile?.auth_id;
+      const profileId = this.userToDelete.id;
       this.userToDelete = null;
       try {
-        const endpoint =
-          accountType === "chef"
-            ? `${this.chefApi}${id}`
-            : `/api/v1/users/${id}`;
-        await axios.delete(endpoint);
-        this.users = this.users.filter((u) => u.id !== id);
-        if (this.selectedUser?.id === id) this.showDetailsModal = false;
+        if (authId) {
+          await axios.delete(`/api/v1/users/${authId}`);
+        } else {
+          let endpoint = `/api/v1/users/${profileId}`;
+          if (accountType === "chef") endpoint = `${this.chefApi}${profileId}`;
+          else if (accountType === "driver")
+            endpoint = `${this.driverApi}${profileId}`;
+          await axios.delete(endpoint);
+        }
+        this.users = this.users.filter((u) => u.id !== profileId);
+        if (this.selectedUser?.id === profileId) this.showDetailsModal = false;
         store.showToast({
           type: "success",
           title: "Account Deleted",
-          message: `${name}'s account has been permanently deleted.`,
+          message: `${name}'s account and all associated data have been permanently deleted.`,
         });
       } catch {
         store.showToast({

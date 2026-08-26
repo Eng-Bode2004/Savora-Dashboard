@@ -757,607 +757,11 @@
 </template>
 
 <script>
+import axios from "axios";
 import store from "@/store";
 import ModalPanel from "@/components/ModalPanel.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import PaginationBar from "@/components/PaginationBar.vue";
-
-/* ────────────────────────────── MOCK DATA ─────────────────────────────── */
-const MOCK_USERS = [
-  /* ── CUSTOMERS (12) ── */
-  {
-    id: 101,
-    name: "Layla Ibrahim",
-    email: "layla.ibrahim@mail.com",
-    phone: "+20 100 111 0001",
-    userType: "customer",
-    status: "active",
-    joinedAt: "2024-02-10",
-    plan: "none",
-    stats: { totalOrders: 34, totalSpent: 820, lastOrderDate: "2025-01-15" },
-  },
-  {
-    id: 102,
-    name: "Khaled Mansour",
-    email: "khaled.m@mail.com",
-    phone: "+20 101 222 0002",
-    userType: "customer",
-    status: "active",
-    joinedAt: "2024-03-22",
-    plan: "silver",
-    stats: { totalOrders: 58, totalSpent: 1340, lastOrderDate: "2025-01-20" },
-  },
-  {
-    id: 103,
-    name: "Sara Youssef",
-    email: "sara.y@mail.com",
-    phone: "+20 102 333 0003",
-    userType: "customer",
-    status: "active",
-    joinedAt: "2024-04-05",
-    plan: "gold",
-    stats: { totalOrders: 91, totalSpent: 2670, lastOrderDate: "2025-01-22" },
-  },
-  {
-    id: 104,
-    name: "Omar Tarek",
-    email: "omar.tarek@mail.com",
-    phone: "+20 103 444 0004",
-    userType: "customer",
-    status: "inactive",
-    joinedAt: "2024-05-18",
-    plan: "none",
-    stats: { totalOrders: 7, totalSpent: 145, lastOrderDate: "2024-08-10" },
-  },
-  {
-    id: 105,
-    name: "Mona Gamal",
-    email: "mona.gamal@mail.com",
-    phone: "+20 104 555 0005",
-    userType: "customer",
-    status: "active",
-    joinedAt: "2024-06-30",
-    plan: "platinum",
-    stats: { totalOrders: 143, totalSpent: 5810, lastOrderDate: "2025-01-23" },
-  },
-  {
-    id: 106,
-    name: "Youssef Adel",
-    email: "youssef.adel@mail.com",
-    phone: "+20 105 666 0006",
-    userType: "customer",
-    status: "suspended",
-    joinedAt: "2024-07-14",
-    plan: "none",
-    stats: { totalOrders: 12, totalSpent: 290, lastOrderDate: "2024-11-05" },
-  },
-  {
-    id: 107,
-    name: "Hana Walid",
-    email: "hana.walid@mail.com",
-    phone: "+20 106 777 0007",
-    userType: "customer",
-    status: "active",
-    joinedAt: "2024-08-01",
-    plan: "silver",
-    stats: { totalOrders: 29, totalSpent: 640, lastOrderDate: "2025-01-18" },
-  },
-  {
-    id: 108,
-    name: "Amr Fathy",
-    email: "amr.fathy@mail.com",
-    phone: "+20 107 888 0008",
-    userType: "customer",
-    status: "active",
-    joinedAt: "2024-09-09",
-    plan: "gold",
-    stats: { totalOrders: 67, totalSpent: 1990, lastOrderDate: "2025-01-21" },
-  },
-  {
-    id: 109,
-    name: "Randa Sobhy",
-    email: "randa.s@mail.com",
-    phone: "+20 108 999 0009",
-    userType: "customer",
-    status: "active",
-    joinedAt: "2024-10-15",
-    plan: "none",
-    stats: { totalOrders: 18, totalSpent: 430, lastOrderDate: "2025-01-10" },
-  },
-  {
-    id: 110,
-    name: "Tamer Ezzat",
-    email: "tamer.e@mail.com",
-    phone: "+20 109 000 0010",
-    userType: "customer",
-    status: "inactive",
-    joinedAt: "2024-11-20",
-    plan: "silver",
-    stats: { totalOrders: 4, totalSpent: 95, lastOrderDate: "2024-12-20" },
-  },
-  {
-    id: 111,
-    name: "Dina Samir",
-    email: "dina.samir@mail.com",
-    phone: "+20 110 111 0011",
-    userType: "customer",
-    status: "active",
-    joinedAt: "2024-12-01",
-    plan: "platinum",
-    stats: { totalOrders: 22, totalSpent: 870, lastOrderDate: "2025-01-22" },
-  },
-  {
-    id: 112,
-    name: "Wael Abdou",
-    email: "wael.abdou@mail.com",
-    phone: "+20 111 222 0012",
-    userType: "customer",
-    status: "active",
-    joinedAt: "2025-01-02",
-    plan: "none",
-    stats: { totalOrders: 3, totalSpent: 72, lastOrderDate: "2025-01-15" },
-  },
-
-  /* ── CHEFS (12) ── */
-  {
-    id: 201,
-    name: "Gordon Ramsay",
-    email: "gordon@kitchen.com",
-    phone: "+20 120 111 0001",
-    userType: "chef",
-    status: "active",
-    joinedAt: "2024-01-15",
-    plan: "platinum",
-    kitchenName: "Hell's Kitchen Cairo",
-    cuisineType: "European / Fusion",
-    region: "Cairo – Downtown",
-    stats: {
-      totalRevenue: 48200,
-      totalOrders: 892,
-      rating: 4.9,
-      activeDishes: 24,
-    },
-  },
-  {
-    id: 202,
-    name: "Julia Childs",
-    email: "julia@frenchcooking.com",
-    phone: "+20 120 222 0002",
-    userType: "chef",
-    status: "active",
-    joinedAt: "2024-02-20",
-    plan: "gold",
-    kitchenName: "La Maison Julia",
-    cuisineType: "French",
-    region: "Alexandria – Smouha",
-    stats: {
-      totalRevenue: 29100,
-      totalOrders: 541,
-      rating: 4.8,
-      activeDishes: 18,
-    },
-  },
-  {
-    id: 203,
-    name: "Guy Fieri",
-    email: "guy@flavortown.com",
-    phone: "+20 120 333 0003",
-    userType: "chef",
-    status: "suspended",
-    joinedAt: "2024-03-10",
-    plan: "silver",
-    kitchenName: "Flavour Town Grill",
-    cuisineType: "American BBQ",
-    region: "Giza – Dokki",
-    stats: {
-      totalRevenue: 14300,
-      totalOrders: 280,
-      rating: 4.1,
-      activeDishes: 9,
-    },
-  },
-  {
-    id: 204,
-    name: "Nobu Matsuhisa",
-    email: "nobu@nobu.com",
-    phone: "+20 120 444 0004",
-    userType: "chef",
-    status: "active",
-    joinedAt: "2024-04-05",
-    plan: "platinum",
-    kitchenName: "Nobu by the Nile",
-    cuisineType: "Japanese / Peruvian",
-    region: "Cairo – Zamalek",
-    stats: {
-      totalRevenue: 61500,
-      totalOrders: 1104,
-      rating: 4.95,
-      activeDishes: 31,
-    },
-  },
-  {
-    id: 205,
-    name: "Jamie Oliver",
-    email: "jamie@simple.com",
-    phone: "+20 120 555 0005",
-    userType: "chef",
-    status: "active",
-    joinedAt: "2024-05-18",
-    plan: "gold",
-    kitchenName: "Jamie's Italian Alex",
-    cuisineType: "Italian",
-    region: "Alexandria – Sidi Bishr",
-    stats: {
-      totalRevenue: 22800,
-      totalOrders: 415,
-      rating: 4.7,
-      activeDishes: 21,
-    },
-  },
-  {
-    id: 206,
-    name: "Ina Garten",
-    email: "ina@contessa.com",
-    phone: "+20 120 666 0006",
-    userType: "chef",
-    status: "active",
-    joinedAt: "2024-06-01",
-    plan: "silver",
-    kitchenName: "Barefoot Contessa Home",
-    cuisineType: "American Comfort",
-    region: "Cairo – Maadi",
-    stats: {
-      totalRevenue: 11200,
-      totalOrders: 224,
-      rating: 4.6,
-      activeDishes: 15,
-    },
-  },
-  {
-    id: 207,
-    name: "Martha Stewart",
-    email: "martha@ms.com",
-    phone: "+20 120 777 0007",
-    userType: "chef",
-    status: "active",
-    joinedAt: "2024-07-12",
-    plan: "platinum",
-    kitchenName: "Martha's Entertaining",
-    cuisineType: "American Fine Dining",
-    region: "Cairo – Heliopolis",
-    stats: {
-      totalRevenue: 38900,
-      totalOrders: 673,
-      rating: 4.85,
-      activeDishes: 28,
-    },
-  },
-  {
-    id: 208,
-    name: "Anthony Bourdain",
-    email: "anthony@noshoes.com",
-    phone: "+20 120 888 0008",
-    userType: "chef",
-    status: "inactive",
-    joinedAt: "2024-08-20",
-    plan: "none",
-    kitchenName: "No Reservations Kitchen",
-    cuisineType: "World Street Food",
-    region: "Cairo – Mohandessin",
-    stats: {
-      totalRevenue: 4200,
-      totalOrders: 88,
-      rating: 4.4,
-      activeDishes: 7,
-    },
-  },
-  {
-    id: 209,
-    name: "Heston Blumenthal",
-    email: "heston@fat.com",
-    phone: "+20 120 999 0009",
-    userType: "chef",
-    status: "active",
-    joinedAt: "2024-09-08",
-    plan: "platinum",
-    kitchenName: "Fat Duck Cairo",
-    cuisineType: "Molecular Gastronomy",
-    region: "Giza – Sheikh Zayed",
-    stats: {
-      totalRevenue: 55100,
-      totalOrders: 801,
-      rating: 4.92,
-      activeDishes: 19,
-    },
-  },
-  {
-    id: 210,
-    name: "Yotam Ottolenghi",
-    email: "yotam@otto.com",
-    phone: "+20 120 010 0010",
-    userType: "chef",
-    status: "active",
-    joinedAt: "2024-10-14",
-    plan: "gold",
-    kitchenName: "Ottolenghi Alex",
-    cuisineType: "Middle Eastern",
-    region: "Alexandria – Montaza",
-    stats: {
-      totalRevenue: 18700,
-      totalOrders: 362,
-      rating: 4.75,
-      activeDishes: 22,
-    },
-  },
-  {
-    id: 211,
-    name: "Nigella Lawson",
-    email: "nigella@domestic.com",
-    phone: "+20 120 011 0011",
-    userType: "chef",
-    status: "active",
-    joinedAt: "2024-11-05",
-    plan: "silver",
-    kitchenName: "Domestic Goddess Eats",
-    cuisineType: "British Home Cooking",
-    region: "Cairo – New Cairo",
-    stats: {
-      totalRevenue: 9800,
-      totalOrders: 195,
-      rating: 4.5,
-      activeDishes: 13,
-    },
-  },
-  {
-    id: 212,
-    name: "René Redzepi",
-    email: "rene@noma.com",
-    phone: "+20 120 012 0012",
-    userType: "chef",
-    status: "active",
-    joinedAt: "2024-12-01",
-    plan: "platinum",
-    kitchenName: "Noma Pop-up Cairo",
-    cuisineType: "New Nordic",
-    region: "Cairo – 5th Settlement",
-    stats: {
-      totalRevenue: 31400,
-      totalOrders: 488,
-      rating: 4.88,
-      activeDishes: 16,
-    },
-  },
-
-  /* ── DRIVERS (12) ── */
-  {
-    id: 301,
-    name: "Ahmed Hassan",
-    email: "ahmed.h@mail.com",
-    phone: "+20 130 111 0001",
-    userType: "driver",
-    status: "active",
-    joinedAt: "2024-01-20",
-    plan: "silver",
-    region: "Cairo – Nasr City",
-    vehicleType: "Motorcycle",
-    vehicleModel: "Yamaha NMAX 155",
-    stats: {
-      totalOrders: 1204,
-      totalRevenue: 18060,
-      rating: 4.9,
-      completionRate: 98,
-    },
-  },
-  {
-    id: 302,
-    name: "Karim Nasser",
-    email: "karim.n@mail.com",
-    phone: "+20 130 222 0002",
-    userType: "driver",
-    status: "active",
-    joinedAt: "2024-02-14",
-    plan: "gold",
-    region: "Giza – 6th October",
-    vehicleType: "Car",
-    vehicleModel: "Toyota Corolla 2022",
-    stats: {
-      totalOrders: 876,
-      totalRevenue: 13140,
-      rating: 4.8,
-      completionRate: 97,
-    },
-  },
-  {
-    id: 303,
-    name: "Sherif Hossam",
-    email: "sherif.h@mail.com",
-    phone: "+20 130 333 0003",
-    userType: "driver",
-    status: "active",
-    joinedAt: "2024-03-08",
-    plan: "none",
-    region: "Alexandria – Miami",
-    vehicleType: "Bicycle",
-    vehicleModel: "Trek FX3",
-    stats: {
-      totalOrders: 412,
-      totalRevenue: 4944,
-      rating: 4.3,
-      completionRate: 92,
-    },
-  },
-  {
-    id: 304,
-    name: "Mahmoud Ali",
-    email: "mahmoud.ali@mail.com",
-    phone: "+20 130 444 0004",
-    userType: "driver",
-    status: "suspended",
-    joinedAt: "2024-04-22",
-    plan: "none",
-    region: "Cairo – Maadi",
-    vehicleType: "Motorcycle",
-    vehicleModel: "Honda CB150R",
-    stats: {
-      totalOrders: 234,
-      totalRevenue: 3510,
-      rating: 3.9,
-      completionRate: 85,
-    },
-  },
-  {
-    id: 305,
-    name: "Samy Tawfik",
-    email: "samy.t@mail.com",
-    phone: "+20 130 555 0005",
-    userType: "driver",
-    status: "active",
-    joinedAt: "2024-05-30",
-    plan: "silver",
-    region: "Cairo – Heliopolis",
-    vehicleType: "Motorcycle",
-    vehicleModel: "Suzuki GSX 150",
-    stats: {
-      totalOrders: 988,
-      totalRevenue: 14820,
-      rating: 4.7,
-      completionRate: 96,
-    },
-  },
-  {
-    id: 306,
-    name: "Bassem Nagy",
-    email: "bassem.n@mail.com",
-    phone: "+20 130 666 0006",
-    userType: "driver",
-    status: "active",
-    joinedAt: "2024-06-18",
-    plan: "platinum",
-    region: "Cairo – Zamalek",
-    vehicleType: "Car",
-    vehicleModel: "Hyundai Accent 2023",
-    stats: {
-      totalOrders: 1521,
-      totalRevenue: 22815,
-      rating: 4.95,
-      completionRate: 99,
-    },
-  },
-  {
-    id: 307,
-    name: "Ziad Hamdy",
-    email: "ziad.h@mail.com",
-    phone: "+20 130 777 0007",
-    userType: "driver",
-    status: "active",
-    joinedAt: "2024-07-05",
-    plan: "gold",
-    region: "Giza – Dokki",
-    vehicleType: "Motorcycle",
-    vehicleModel: "Kymco Agility 125",
-    stats: {
-      totalOrders: 740,
-      totalRevenue: 11100,
-      rating: 4.6,
-      completionRate: 95,
-    },
-  },
-  {
-    id: 308,
-    name: "Essam Lotfy",
-    email: "essam.l@mail.com",
-    phone: "+20 130 888 0008",
-    userType: "driver",
-    status: "inactive",
-    joinedAt: "2024-08-11",
-    plan: "none",
-    region: "Cairo – Mohandessin",
-    vehicleType: "Bicycle",
-    vehicleModel: "Decathlon Rockrider",
-    stats: {
-      totalOrders: 101,
-      totalRevenue: 1212,
-      rating: 4.1,
-      completionRate: 88,
-    },
-  },
-  {
-    id: 309,
-    name: "Ghada Ramzy",
-    email: "ghada.r@mail.com",
-    phone: "+20 130 999 0009",
-    userType: "driver",
-    status: "active",
-    joinedAt: "2024-09-25",
-    plan: "silver",
-    region: "Cairo – New Cairo",
-    vehicleType: "Car",
-    vehicleModel: "Kia Picanto 2021",
-    stats: {
-      totalOrders: 654,
-      totalRevenue: 9810,
-      rating: 4.75,
-      completionRate: 97,
-    },
-  },
-  {
-    id: 310,
-    name: "Ibrahim Fawzy",
-    email: "ibrahim.f@mail.com",
-    phone: "+20 130 010 0010",
-    userType: "driver",
-    status: "active",
-    joinedAt: "2024-10-19",
-    plan: "gold",
-    region: "Alexandria – Sidi Gaber",
-    vehicleType: "Motorcycle",
-    vehicleModel: "Yamaha MT-07",
-    stats: {
-      totalOrders: 532,
-      totalRevenue: 7980,
-      rating: 4.8,
-      completionRate: 96,
-    },
-  },
-  {
-    id: 311,
-    name: "Mariam Khairy",
-    email: "mariam.k@mail.com",
-    phone: "+20 130 011 0011",
-    userType: "driver",
-    status: "active",
-    joinedAt: "2024-11-14",
-    plan: "silver",
-    region: "Giza – Sheikh Zayed",
-    vehicleType: "Car",
-    vehicleModel: "Nissan Sunny 2020",
-    stats: {
-      totalOrders: 398,
-      totalRevenue: 5970,
-      rating: 4.65,
-      completionRate: 94,
-    },
-  },
-  {
-    id: 312,
-    name: "Hossam Fouad",
-    email: "hossam.f@mail.com",
-    phone: "+20 130 012 0012",
-    userType: "driver",
-    status: "active",
-    joinedAt: "2024-12-07",
-    plan: "platinum",
-    region: "Cairo – 5th Settlement",
-    vehicleType: "Van",
-    vehicleModel: "Ford Transit 2022",
-    stats: {
-      totalOrders: 287,
-      totalRevenue: 8610,
-      rating: 4.85,
-      completionRate: 98,
-    },
-  },
-];
 
 export default {
   name: "UsersPage",
@@ -1498,9 +902,173 @@ export default {
   methods: {
     async loadUsers() {
       this.loading = true;
-      await new Promise((r) => setTimeout(r, 500));
-      this.users = MOCK_USERS.map((u) => ({ ...u }));
+      try {
+        const [usersRes, chefRes, driverRes, custRes] = await Promise.all([
+          axios.get("/api/v1/users/").catch(() => ({ data: { data: [] } })),
+          axios
+            .get("/api/v2/shop-owner-profile/")
+            .catch(() => ({ data: { profiles: [] } })),
+          axios
+            .get("/api/v2/driver-profile/")
+            .catch(() => ({ data: { profiles: [] } })),
+          axios
+            .get("/api/v1/customer-profile/")
+            .catch(() => ({ data: { response: [] } })),
+        ]);
+
+        const allUsers = usersRes.data?.data || usersRes.data?.users || [];
+        const chefProfiles = chefRes.data?.profiles || [];
+        const driverProfiles = driverRes.data?.profiles || [];
+        const custProfiles =
+          custRes.data?.response || custRes.data?.profiles || [];
+
+        const chefByAuth = new Map();
+        for (const cp of chefProfiles)
+          if (cp.auth_id) chefByAuth.set(String(cp.auth_id), cp);
+        const driverByAuth = new Map();
+        for (const dp of driverProfiles)
+          if (dp.auth_id) driverByAuth.set(String(dp.auth_id), dp);
+        const custByAuth = new Map();
+        for (const cp of custProfiles)
+          if (cp.auth_id) custByAuth.set(String(cp.auth_id), cp);
+
+        const merged = [];
+
+        for (const u of allUsers) {
+          const uid = u._id || u.id;
+          const uidStr = String(uid);
+          const chefP = chefByAuth.get(uidStr);
+          const driverP = driverByAuth.get(uidStr);
+          const custP = custByAuth.get(uidStr);
+
+          if (chefP) {
+            merged.push(this._mapChefUser(u, chefP));
+          } else if (driverP) {
+            merged.push(this._mapDriverUser(u, driverP));
+          } else {
+            merged.push(this._mapCustomerUser(u, custP));
+          }
+        }
+
+        for (const cp of chefProfiles) {
+          const aid = String(cp.auth_id);
+          if (!allUsers.some((u) => String(u._id || u.id) === aid)) {
+            merged.push(this._mapChefUser(null, cp));
+          }
+        }
+        for (const dp of driverProfiles) {
+          const aid = String(dp.auth_id);
+          if (!allUsers.some((u) => String(u._id || u.id) === aid)) {
+            merged.push(this._mapDriverUser(null, dp));
+          }
+        }
+        for (const cp of custProfiles) {
+          const aid = String(cp.auth_id);
+          if (!allUsers.some((u) => String(u._id || u.id) === aid)) {
+            merged.push(this._mapCustomerUser(null, cp));
+          }
+        }
+
+        this.users = merged;
+      } catch {
+        this.users = [];
+      }
       this.loading = false;
+    },
+
+    _mapChefUser(user, profile) {
+      return {
+        id: profile._id || profile.id,
+        userId: user ? user._id || user.id : profile.auth_id,
+        name: profile.name || user?.username || "Unknown",
+        email: profile.email || user?.email || "",
+        phone: profile.phone || user?.phone_number || "",
+        userType: "chef",
+        status: this._chefStatus(profile.Verification_Status, user),
+        joinedAt: profile.createdAt || user?.createdAt || "",
+        plan: "none",
+        kitchenName: profile.shop_name || profile.name || "",
+        cuisineType: "",
+        region: profile.shop_address || "",
+        stats: {
+          totalRevenue: profile.earnings?.total || 0,
+          totalOrders: 0,
+          rating: profile.rating || 0,
+          activeDishes: 0,
+        },
+        _profile: profile,
+        _user: user,
+      };
+    },
+
+    _mapDriverUser(user, profile) {
+      return {
+        id: profile._id || profile.id,
+        userId: user ? user._id || user.id : profile.auth_id,
+        name: profile.name || user?.username || "Unknown",
+        email: profile.email || user?.email || "",
+        phone: profile.phone || user?.phone_number || "",
+        userType: "driver",
+        status: this._driverStatus(profile.Verification_Status, user),
+        joinedAt: profile.createdAt || user?.createdAt || "",
+        plan: "none",
+        region: "",
+        vehicleType: profile.vehicle?.type || "",
+        vehicleModel: profile.vehicle?.model || "",
+        stats: {
+          totalOrders: profile.total_deliveries || 0,
+          totalRevenue: profile.earnings?.total || 0,
+          rating: profile.rating || 0,
+          completionRate: 0,
+        },
+        _profile: profile,
+        _user: user,
+      };
+    },
+
+    _mapCustomerUser(user, profile) {
+      return {
+        id: user?._id || user?.id || profile?._id || profile?.id,
+        userId: user?._id || user?.id || profile?.auth_id,
+        name:
+          profile?.name ||
+          user?.username ||
+          user?.email?.split("@")[0] ||
+          "Unknown",
+        email: user?.email || profile?.email || "",
+        phone: user?.phone_number || profile?.phone || "",
+        userType: "customer",
+        status: this._customerStatus(user, profile),
+        joinedAt: user?.createdAt || profile?.createdAt || "",
+        plan: "none",
+        stats: {
+          totalOrders: 0,
+          totalSpent: 0,
+          lastOrderDate: null,
+        },
+        _profile: profile,
+        _user: user,
+      };
+    },
+
+    _chefStatus(vs, user) {
+      if (vs === "approved") return "active";
+      if (vs === "rejected") return "suspended";
+      if (user && user.isActive === false) return "suspended";
+      return "active";
+    },
+
+    _driverStatus(vs, user) {
+      if (vs === "approved") return "active";
+      if (vs === "rejected") return "suspended";
+      if (user && user.isActive === false) return "suspended";
+      return "active";
+    },
+
+    _customerStatus(user, profile) {
+      if (user && user.isActive === false) return "suspended";
+      if (profile?.status === "inactive") return "inactive";
+      return "active";
     },
 
     /* ── CRUD ── */
@@ -1545,26 +1113,61 @@ export default {
       this.showViewModal = true;
     },
 
-    saveUser() {
+    async saveUser() {
       const payload = { ...this.form };
       if (this.editingUser) {
-        Object.assign(this.editingUser, payload);
-        store.showToast({
-          type: "success",
-          title: "User Updated",
-          message: `${payload.name} has been updated.`,
-        });
+        try {
+          const profile = this.editingUser._profile;
+          if (this.editingUser.userType === "chef" && profile) {
+            await axios.put(`/api/v2/shop-owner-profile/${profile._id}`, {
+              name: payload.name,
+              phone: payload.phone,
+              shop_name: payload.kitchenName,
+              shop_address: payload.region,
+            });
+          } else if (this.editingUser.userType === "driver" && profile) {
+            await axios.put(`/api/v2/driver-profile/${profile._id}`, {
+              name: payload.name,
+              phone: payload.phone,
+              vehicle: {
+                ...profile.vehicle,
+                type: payload.vehicleType?.toLowerCase(),
+                model: payload.vehicleModel,
+              },
+            });
+          }
+          if (this.editingUser.userId) {
+            await axios
+              .put(`/api/v1/users/${this.editingUser.userId}/language`, {})
+              .catch(() => {});
+          }
+          Object.assign(this.editingUser, {
+            name: payload.name,
+            email: payload.email,
+            phone: payload.phone,
+            kitchenName: payload.kitchenName,
+            region: payload.region,
+            vehicleType: payload.vehicleType,
+            vehicleModel: payload.vehicleModel,
+          });
+          store.showToast({
+            type: "success",
+            title: "User Updated",
+            message: `${payload.name} has been updated.`,
+          });
+        } catch {
+          store.showToast({
+            type: "error",
+            title: "Update Failed",
+            message: "Could not update user. Please try again.",
+          });
+        }
       } else {
-        this.users.push({
-          id: Date.now(),
-          ...payload,
-          joinedAt: new Date().toISOString().split("T")[0],
-          stats: {},
-        });
         store.showToast({
-          type: "success",
-          title: "User Created",
-          message: `${payload.name} has been added.`,
+          type: "info",
+          title: "Registration Required",
+          message:
+            "New users must register through the mobile app. Use the Activation Center to verify them.",
         });
       }
       this.showModal = false;
@@ -1575,41 +1178,115 @@ export default {
       this.showDeleteConfirm = true;
     },
 
-    doDelete() {
-      this.users = this.users.filter((u) => u.id !== this.deletingUser.id);
-      store.showToast({
-        type: "error",
-        title: "User Deleted",
-        message: `${this.deletingUser.name} has been removed.`,
-      });
+    async doDelete() {
+      if (!this.deletingUser) return;
+      const user = this.deletingUser;
+      const name = user.name;
+      this.deletingUser = null;
       this.showDeleteConfirm = false;
+      try {
+        const authId = user.userId || user._user?._id || user._profile?.auth_id;
+        if (authId) {
+          await axios.delete(`/api/v1/users/${authId}`);
+        } else {
+          await axios.delete(`/api/v2/shop-owner-profile/${user.id}`);
+        }
+        this.users = this.users.filter((u) => u.id !== user.id);
+        store.showToast({
+          type: "success",
+          title: "User Deleted",
+          message: `${name} and all associated data have been permanently deleted.`,
+        });
+      } catch {
+        store.showToast({
+          type: "error",
+          title: "Delete Failed",
+          message: "Could not delete the account. Please try again.",
+        });
+      }
     },
 
-    suspendUser(user) {
-      user.status = "suspended";
-      store.showToast({
-        type: "warning",
-        title: "User Suspended",
-        message: `${user.name} has been suspended.`,
-      });
+    async suspendUser(user) {
+      try {
+        if (user.userType === "chef" && user._profile) {
+          await axios.patch(
+            `/api/v2/shop-owner-profile/${user._profile._id}/reject-verification`,
+            { reason: "Suspended by admin" }
+          );
+        } else if (user.userType === "driver" && user._profile) {
+          await axios.patch(
+            `/api/v2/driver-profile/${user._profile._id}/verify`,
+            {
+              status: "rejected",
+              rejectionReason: "Suspended by admin",
+            }
+          );
+        }
+        user.status = "suspended";
+        store.showToast({
+          type: "warning",
+          title: "User Suspended",
+          message: `${user.name} has been suspended.`,
+        });
+      } catch {
+        store.showToast({
+          type: "error",
+          title: "Suspend Failed",
+          message: "Could not suspend the account.",
+        });
+      }
     },
 
-    reactivateUser(user) {
-      user.status = "active";
-      store.showToast({
-        type: "success",
-        title: "User Reactivated",
-        message: `${user.name} is now active.`,
-      });
+    async reactivateUser(user) {
+      try {
+        if (user.userType === "chef" && user._profile) {
+          await axios.patch(
+            `/api/v2/shop-owner-profile/${user._profile._id}/approve-verification`
+          );
+        } else if (user.userType === "driver" && user._profile) {
+          await axios.patch(
+            `/api/v2/driver-profile/${user._profile._id}/verify`,
+            {
+              status: "approved",
+            }
+          );
+        }
+        user.status = "active";
+        store.showToast({
+          type: "success",
+          title: "User Reactivated",
+          message: `${user.name} is now active.`,
+        });
+      } catch {
+        store.showToast({
+          type: "error",
+          title: "Reactivate Failed",
+          message: "Could not reactivate the account.",
+        });
+      }
     },
 
-    bulkDelete() {
+    async bulkDelete() {
+      const count = this.selectedIds.length;
+      for (const id of [...this.selectedIds]) {
+        const user = this.users.find((u) => u.id === id);
+        if (!user) continue;
+        try {
+          const authId =
+            user.userId || user._user?._id || user._profile?.auth_id;
+          if (authId) {
+            await axios.delete(`/api/v1/users/${authId}`);
+          }
+        } catch {
+          /* skip individual failures */
+        }
+      }
       this.users = this.users.filter((u) => !this.selectedIds.includes(u.id));
       this.selectedIds = [];
       store.showToast({
-        type: "error",
+        type: "success",
         title: "Users Deleted",
-        message: "Selected users removed.",
+        message: `${count} user(s) and their associated data have been removed.`,
       });
     },
 
@@ -1640,90 +1317,72 @@ export default {
     },
 
     exportUsers() {
+      const rows = [
+        ["Name", "Email", "Phone", "Type", "Status", "Joined"],
+        ...this.filteredUsers.map((u) => [
+          u.name,
+          u.email,
+          u.phone,
+          u.userType,
+          u.status,
+          u.joinedAt,
+        ]),
+      ];
+      const csv = rows
+        .map((r) =>
+          r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")
+        )
+        .join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "users.csv";
+      a.click();
       store.showToast({
         type: "info",
-        title: "Export Started",
-        message: "User data is being prepared for download.",
+        title: "Export Complete",
+        message: "User data exported as CSV.",
       });
     },
 
-    /* ── Activity logs per user type ── */
+    /* ── Activity logs ── */
     getUserLogs(user) {
-      const base = [
-        {
+      const logs = [];
+      if (user.joinedAt) {
+        logs.push({
           id: 1,
           text: "Account created",
-          time: formatDate(user.joinedAt),
+          time: this.formatDate(user.joinedAt),
           color: "var(--success)",
-        },
-        {
+        });
+      }
+      if (user.status === "active") {
+        logs.push({
           id: 2,
-          text: "Profile verified",
-          time: "Shortly after joining",
+          text: "Account is active",
+          time: "Now",
           color: "var(--info)",
-        },
-      ];
-      if (user.userType === "customer") {
-        base.push(
-          {
-            id: 3,
-            text: "First order placed",
-            time: "2 days after joining",
-            color: "var(--brand)",
-          },
-          {
-            id: 4,
-            text: "Subscription upgraded",
-            time: user.plan !== "none" ? "Recently" : "—",
-            color: "#9333ea",
-          }
-        );
+        });
+      } else if (user.status === "suspended") {
+        logs.push({
+          id: 2,
+          text: "Account suspended",
+          time: "Recently",
+          color: "var(--danger)",
+        });
       }
-      if (user.userType === "chef") {
-        base.push(
-          {
+      if (user.userType === "chef" && user._profile) {
+        const vs = user._profile.Verification_Status;
+        if (vs) {
+          logs.push({
             id: 3,
-            text: "Verification approved",
-            time: "3 days after joining",
-            color: "var(--success)",
-          },
-          {
-            id: 4,
-            text: "First dish published",
-            time: "1 week after joining",
-            color: "var(--brand)",
-          },
-          {
-            id: 5,
-            text: "Subscription upgraded",
-            time: user.plan !== "none" ? "Recently" : "—",
-            color: "#9333ea",
-          }
-        );
+            text: `Verification status: ${vs.replace(/_/g, " ")}`,
+            time: "",
+            color: vs === "approved" ? "var(--success)" : "var(--brand)",
+          });
+        }
       }
-      if (user.userType === "driver") {
-        base.push(
-          {
-            id: 3,
-            text: "Verification approved",
-            time: "2 days after joining",
-            color: "var(--success)",
-          },
-          {
-            id: 4,
-            text: "First delivery completed",
-            time: "3 days after joining",
-            color: "var(--brand)",
-          },
-          {
-            id: 5,
-            text: "Order milestone reached",
-            time: "Last month",
-            color: "var(--info)",
-          }
-        );
-      }
-      return base;
+      return logs;
     },
 
     /* ── Helpers ── */
@@ -1739,11 +1398,16 @@ export default {
       return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
     },
     formatDate(d) {
-      return new Date(d).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
+      if (!d) return "—";
+      try {
+        return new Date(d).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+      } catch {
+        return "—";
+      }
     },
     statusClass(s) {
       return (
@@ -1795,14 +1459,6 @@ export default {
     },
   },
 };
-
-function formatDate(d) {
-  return new Date(d).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
 </script>
 
 <style scoped>

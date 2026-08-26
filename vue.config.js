@@ -42,8 +42,12 @@ module.exports = defineConfig({
         changeOrigin: true,
       },
       "/api/v2/driver-profile": {
+        target: "https://jewardriverprofile-services-production.up.railway.app",
+        changeOrigin: true,
+      },
+      "/api/v1/customer-profile": {
         target:
-          "https://jewardriverprofile-services-production.up.railway.app",
+          "https://jewarcustomerprofile-services-production.up.railway.app",
         changeOrigin: true,
       },
       "/api/v1/address": {
